@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Shadow Detective">
+<link rel="apple-touch-icon" href="../icon.png">
+<link rel="icon" href="../icon.png">
+<link rel="stylesheet" href="style.css">
+<title>Shadow Detective</title>
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <a id="home" class="toolbar-button" href="../"><span aria-hidden="true">⌂</span><span id="homeLabel">All games</span></a>
+    <div id="toolbar" class="toolbar" hidden>
+      <button id="language" class="toolbar-button" type="button"></button>
+      <button id="sound" class="toolbar-button sound" type="button"></button>
+    </div>
+  </header>
+
+  <h1 id="gameTitle">Shadow Detective</h1>
+  <ol id="progress" class="progress" hidden aria-label="Game progress">
+    <li><span>1</span><b></b></li>
+    <li><span>2</span><b></b></li>
+    <li><span>3</span><b></b></li>
+  </ol>
+
+  <main class="game">
+    <div id="scene" class="scene" data-time="morning">
+      <canvas id="playground" role="img" aria-label="A 3D playground with a toy rocket, the Sun and its shadow"></canvas>
+      <div id="timeTag" class="time-tag" hidden></div>
+      <div id="sceneError" class="scene-error" hidden>3D could not start. Please turn on WebGL and reload.</div>
+    </div>
+
+    <section id="lesson" class="lesson" aria-labelledby="promptTitle">
+      <div id="landing">
+        <h2 id="promptTitle">Why do shadows move?</h2>
+        <p lang="gu">પડછાયા કેમ ખસે છે?</p>
+        <button class="primary" id="startGu" type="button" lang="gu">ગુજરાતીમાં રમો</button>
+        <button class="secondary" id="startEn" type="button">Play in English</button>
+      </div>
+      <div id="activity" hidden>
+        <div class="prompt">
+          <div>
+            <h2 id="activityTitle" tabindex="-1"></h2>
+            <p id="activityText"></p>
+          </div>
+          <button id="replay" class="replay" type="button">🗣️</button>
+        </div>
+
+        <div id="directions" class="choices" role="group" hidden>
+          <button type="button" data-choice="0"><span aria-hidden="true">←</span><b></b></button>
+          <button type="button" data-choice="1"><span aria-hidden="true">↑</span><b></b></button>
+          <button type="button" data-choice="2"><span aria-hidden="true">→</span><b></b></button>
+        </div>
+        <div id="timeControl" class="time-control" hidden>
+          <input id="time" type="range" min="0" max="100" step="1" value="0" dir="ltr">
+          <div id="times" class="choices" role="group">
+            <button type="button" data-time="0"><span aria-hidden="true">🌅</span><b></b></button>
+            <button type="button" data-time="50"><span aria-hidden="true">☀️</span><b></b></button>
+            <button type="button" data-time="100"><span aria-hidden="true">🌇</span><b></b></button>
+          </div>
+        </div>
+        <p id="feedback" class="feedback" role="status" hidden></p>
+        <button id="next" class="primary" type="button" hidden></button>
+      </div>
+    </section>
+  </main>
+</div>
+<script src="../shared/three.min.js"></script>
+<script src="text.js"></script>
+<script src="scene.js"></script>
+<script src="game.js"></script>
+<script>
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    navigator.serviceWorker.register('../sw.js').catch(function () {});
+  }
+</script>
+</body>
+</html>

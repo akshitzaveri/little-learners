@@ -5,21 +5,22 @@ free neural voices (edge-tts). Run again after editing text.js; existing clips a
     pip install edge-tts
     python3 make-voice.py            # all languages
     python3 make-voice.py gu         # just Gujarati
+    python3 make-voice.py --game ../shadow-detective
 
 To change a voice, edit "voice" in text.js (e.g. gu-IN-NiranjanNeural for a male Gujarati
 voice, en-IN-NeerjaNeural for Indian English) and delete the voice/ folder first.
 """
-import asyncio, json, os, re, sys
+import argparse, asyncio, json, os, re, tempfile
 
 import edge_tts
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, "voice")
 RATE = {"en": "-5%", "gu": "-8%"}
 
 
-def load_text():
-    src = open(os.path.join(HERE, "text.js"), encoding="utf-8").read()
+def load_text(game):
+    with open(os.path.join(game, "text.js"), encoding="utf-8") as source:
+        src = source.read()
     src = src[src.index("{"): src.rindex("}") + 1]
     return json.loads(src)
 
@@ -56,7 +57,10 @@ def card_line(title, text):
 
 def story_lines(t):
     # must match storyLines() in game.js
-    out = [t["ui"]["hint"], card_line(t["ui"]["finaleTitle"], t["ui"]["finaleText"])]
+    out = []
+    if t["ui"].get("hint"):
+        out.append(t["ui"]["hint"])
+    out.append(card_line(t["ui"]["finaleTitle"], t["ui"]["finaleText"]))
     for st in t["stages"]:
         out.append(card_line(st["title"], st["text"]))
         out.extend(st.get("steps", []))
@@ -68,22 +72,34 @@ def story_lines(t):
     return out
 
 
-async def main(langs):
-    os.makedirs(OUT, exist_ok=True)
-    data = load_text()
-    for lg in langs:
+async def main(game, langs):
+    out = os.path.join(game, "voice")
+    os.makedirs(out, exist_ok=True)
+    data = load_text(game)
+    for lg in langs or data:
         t = data[lg]
         lines = story_lines(t)
         made = 0
         for line in lines:
-            path = os.path.join(OUT, line_key(line) + ".mp3")
+            path = os.path.join(out, line_key(line) + ".mp3")
             if os.path.exists(path):
                 continue
-            await edge_tts.Communicate(clean_line(line), t["voice"], rate=RATE.get(lg, "+0%")).save(path)
+            fd, partial = tempfile.mkstemp(prefix=".narration-", suffix=".mp3", dir=out)
+            os.close(fd)
+            try:
+                await edge_tts.Communicate(clean_line(line), t["voice"], rate=RATE.get(lg, "+0%")).save(partial)
+                os.replace(partial, path)
+            finally:
+                if os.path.exists(partial):
+                    os.unlink(partial)
             made += 1
             print(f"[{lg}] {line_key(line)}  {clean_line(line)[:60]}")
         print(f"{lg}: {len(lines)} lines, {made} newly recorded")
 
 
 if __name__ == "__main__":
-    asyncio.run(main(sys.argv[1:] or list(load_text().keys())))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--game", default=HERE, help="Folder containing text.js (defaults to Sun, Moon & Earth)")
+    parser.add_argument("languages", nargs="*", help="Language keys to record (defaults to all)")
+    args = parser.parse_args()
+    asyncio.run(main(args.game, args.languages))
