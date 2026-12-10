@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sun, Moon & Earth">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<title>Sun, Moon &amp; Earth</title>
+<style>
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+    background: #05060f;
+    font-family: -apple-system, "Avenir Next", "Helvetica Neue", Arial, sans-serif;
+    -webkit-user-select: none; user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: rgba(0,0,0,0);
+    touch-action: manipulation;
+  }
+  #c { position: fixed; left: 0; top: 0; width: 100%; height: 100%; display: block; }
+  button {
+    font-family: inherit; border: none; cursor: pointer; outline: none;
+    -webkit-appearance: none; touch-action: manipulation;
+  }
+
+  /* progress dots */
+  #top {
+    position: fixed; top: 0; left: 0; right: 0;
+    padding: 10px 12px; padding-top: calc(10px + env(safe-area-inset-top));
+    display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center;
+    -webkit-justify-content: center; justify-content: center;
+    pointer-events: none;
+  }
+  #progress { display: -webkit-flex; display: flex; background: rgba(255,255,255,0.85);
+    border-radius: 30px; padding: 5px 8px; box-shadow: 0 3px 10px rgba(0,0,0,0.12); }
+  .dot { width: 38px; height: 38px; border-radius: 50%; margin: 0 3px; font-size: 21px; line-height: 38px;
+    text-align: center; background: #e9eef3; opacity: 0.45; -webkit-transition: all .3s; transition: all .3s; }
+  .dot.done { background: #b9f0c2; opacity: 1; }
+  .dot.now { background: #ffe066; opacity: 1; -webkit-transform: scale(1.18); transform: scale(1.18); }
+  #homeBtn { position: fixed; top: calc(10px + env(safe-area-inset-top)); left: 12px; width: 48px; height: 48px;
+    border-radius: 50%; background: rgba(255,255,255,0.9); font-size: 24px; line-height: 48px; text-align: center;
+    text-decoration: none; box-shadow: 0 3px 10px rgba(0,0,0,0.12); }
+  #soundBtn { position: fixed; top: calc(10px + env(safe-area-inset-top)); right: 12px; width: 48px; height: 48px;
+    border-radius: 50%; background: rgba(255,255,255,0.9); font-size: 24px; box-shadow: 0 3px 10px rgba(0,0,0,0.12); }
+
+  /* story card */
+  #card {
+    position: fixed; left: 16px; bottom: calc(16px + env(safe-area-inset-bottom));
+    width: 560px; max-width: calc(100% - 32px - 170px);
+    background: #fff; border-radius: 22px; padding: 14px 16px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.18);
+    display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center;
+    box-sizing: border-box;
+  }
+  #cardEmoji { font-size: 46px; margin-right: 12px; -webkit-flex-shrink: 0; flex-shrink: 0; }
+  #cardBody { -webkit-flex: 1; flex: 1; min-width: 0; }
+  #cardTitle { font-size: 22px; font-weight: 800; color: #2b3a55; margin-bottom: 3px; }
+  #cardText { font-size: 17px; line-height: 1.35; color: #3d4b63; }
+  #speakBtn { width: 50px; height: 50px; border-radius: 50%; background: #e7f1ff; font-size: 24px;
+    margin-left: 10px; -webkit-flex-shrink: 0; flex-shrink: 0; }
+
+  /* big action buttons */
+  .bigBtn {
+    position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom));
+    min-width: 150px; height: 84px; padding: 0 22px; border-radius: 42px;
+    font-size: 28px; font-weight: 800; color: #fff;
+    background: #2ecc71; box-shadow: 0 6px 0 #1e9e55, 0 10px 20px rgba(0,0,0,0.2);
+    display: none;
+  }
+  .bigBtn:active { -webkit-transform: translateY(4px); transform: translateY(4px); box-shadow: 0 2px 0 #1e9e55; }
+  .bigBtn.show { display: block; -webkit-animation: bounce 1.2s infinite; animation: bounce 1.2s infinite; }
+  @-webkit-keyframes bounce { 0%,100% { -webkit-transform: translateY(0); } 50% { -webkit-transform: translateY(-8px); } }
+  @keyframes bounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+
+
+  /* day counter */
+  #counter { position: fixed; top: calc(70px + env(safe-area-inset-top)); left: 50%;
+    -webkit-transform: translateX(-50%); transform: translateX(-50%);
+    background: rgba(255,255,255,0.92); color: #2b3a55; font-size: 30px; font-weight: 800;
+    padding: 8px 22px; border-radius: 30px; display: none; }
+  #counter.show { display: block; }
+
+  /* "view from our home" window */
+  #inset { position: fixed; top: calc(72px + env(safe-area-inset-top)); right: 12px; width: 190px; height: 190px;
+    border: 5px solid #ffd166; border-radius: 16px; box-sizing: border-box; pointer-events: none; display: none;
+    box-shadow: 0 0 0 3px rgba(0,0,0,0.35); }
+  #inset.show { display: block; }
+  #insetCap { position: absolute; left: -5px; right: -5px; top: 100%; margin-top: 6px; text-align: center;
+    background: #ffd166; color: #2b3a55; font-size: 15px; font-weight: 800; border-radius: 12px; padding: 4px 2px; }
+
+  /* name bubble */
+  #label {
+    position: fixed; padding: 8px 16px; background: #2b3a55; color: #fff; border-radius: 18px;
+    font-size: 20px; font-weight: 700; pointer-events: none; opacity: 0; white-space: nowrap;
+    -webkit-transform: translate(-50%, -130%); transform: translate(-50%, -130%);
+    -webkit-transition: opacity .25s; transition: opacity .25s;
+  }
+  #label.show { opacity: 1; }
+
+  /* start screen */
+  #start {
+    position: fixed; left: 0; top: 0; right: 0; bottom: 0;
+    background: rgba(20, 24, 60, 0.94);
+    display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column;
+    -webkit-align-items: center; align-items: center; -webkit-justify-content: center; justify-content: center;
+    text-align: center; color: #fff; padding: 20px; box-sizing: border-box;
+  }
+  #start h1 { font-size: 54px; margin: 0 0 6px; text-shadow: 0 4px 0 rgba(0,0,0,0.15); }
+  #start .big { font-size: 110px; line-height: 1.1; }
+  #start p { font-size: 22px; margin: 8px 0 26px; }
+  .langs { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; -webkit-justify-content: center; justify-content: center; }
+  .startBtn { font-size: 30px; font-weight: 800; color: #fff; background: #ff9f1c; padding: 16px 34px; margin: 8px 10px;
+    border-radius: 50px; box-shadow: 0 7px 0 #d97d00, 0 12px 24px rgba(0,0,0,0.2); }
+  .startBtn small { display: block; font-size: 17px; font-weight: 700; opacity: 0.9; margin-top: 2px; }
+  #startEn { background: #3a86ff; box-shadow: 0 7px 0 #2763c4, 0 12px 24px rgba(0,0,0,0.2); }
+  #start .hint { font-size: 17px; margin-top: 26px; opacity: 0.95; }
+  #loading { font-size: 18px; margin-top: 14px; }
+
+  @media (max-width: 700px) {
+    #card { max-width: calc(100% - 32px); bottom: calc(110px + env(safe-area-inset-bottom)); }
+    .bigBtn { height: 74px; font-size: 24px; }
+    #cardText { font-size: 15px; }
+    .dot { width: 30px; height: 30px; line-height: 30px; font-size: 16px; margin: 0 2px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="top"><div id="progress"></div></div>
+<a id="homeBtn" href="../" aria-label="All games">🏠</a>
+<button id="soundBtn" aria-label="Sound on or off">🔊</button>
+
+<div id="card">
+  <div id="cardEmoji">🌍</div>
+  <div id="cardBody">
+    <div id="cardTitle">Sun, Moon &amp; Earth</div>
+    <div id="cardText"></div>
+  </div>
+  <button id="speakBtn" aria-label="Read aloud">🗣️</button>
+</div>
+
+<button id="nextBtn" class="bigBtn">Next ▶</button>
+<div id="counter"></div>
+<div id="inset"><div id="insetCap"></div></div>
+<div id="label"></div>
+
+<div id="start">
+  <div class="big">🌍</div>
+  <h1>Sun, Moon &amp; Earth</h1>
+  <p>Let's explore space!<br>ચાલો, સ્પેસની સફરે જઈએ!</p>
+  <div class="langs">
+    <button id="startGu" class="startBtn">🚀 ચાલો જઈએ!<small>ગુજરાતી</small></button>
+    <button id="startEn" class="startBtn">🚀 Let's Go!<small>English</small></button>
+  </div>
+  <div class="hint">👆 Tap the glowing things &nbsp;•&nbsp; ✋ Drag to turn &nbsp;•&nbsp; 🤏 Pinch to zoom</div>
+  <div id="loading"></div>
+</div>
+
+<script src="../shared/three.min.js"></script>
+<script src="text.js"></script>
+<script src="game.js"></script>
+<script>
+  // offline support: after the first visit over https, the game works without internet
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    navigator.serviceWorker.register('../sw.js').catch(function () {});
+  }
+</script>
+</body>
+</html>
