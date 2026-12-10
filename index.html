@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Little Learners">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<title>Little Learners</title>
+<style>
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    background: #9fd8ff; background: linear-gradient(#9fd8ff, #c9ecff);
+    font-family: -apple-system, "Avenir Next", "Helvetica Neue", Arial, sans-serif;
+    color: #2b3a55; text-align: center;
+    -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: rgba(0,0,0,0);
+    padding: 16px; padding-top: calc(24px + env(safe-area-inset-top)); box-sizing: border-box;
+  }
+  h1 { font-size: 46px; margin: 10px 0 4px; }
+  .sub { font-size: 20px; margin: 0 0 26px; opacity: 0.8; }
+  .grid { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap;
+    -webkit-justify-content: center; justify-content: center; max-width: 900px; margin: 0 auto; }
+  a.game {
+    display: block; width: 240px; max-width: calc(100% - 20px); margin: 10px; padding: 22px 12px 18px;
+    background: #fff; border-radius: 28px; text-decoration: none; color: inherit;
+    box-shadow: 0 8px 0 #d4e6f5, 0 12px 26px rgba(0,0,0,0.12);
+    -webkit-transition: -webkit-transform .15s; transition: transform .15s; box-sizing: border-box;
+  }
+  a.game:active { -webkit-transform: scale(0.96); transform: scale(0.96); }
+  .emoji { font-size: 90px; line-height: 1.1; }
+  .name { font-size: 26px; font-weight: 800; margin-top: 8px; }
+  .gu { font-size: 20px; margin-top: 2px; opacity: 0.75; }
+  .soon { opacity: 0.45; pointer-events: none; }
+</style>
+</head>
+<body>
+  <h1>🌈 Little Learners</h1>
+  <p class="sub">Pick a game! &nbsp;•&nbsp; એક ગેમ પસંદ કરો!</p>
+
+  <!-- Add a new card here for every new game folder. -->
+  <div class="grid">
+    <a class="game" href="house-builder/">
+      <div class="emoji">🏗️</div>
+      <div class="name">Build a House</div>
+      <div class="gu">ઘર બનાવો</div>
+    </a>
+    <a class="game soon">
+      <div class="emoji">🎁</div>
+      <div class="name">Coming soon</div>
+      <div class="gu">જલ્દી આવે છે</div>
+    </a>
+  </div>
+
+<script>
+  // offline support: after the first visit over https, every game works without internet
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  }
+</script>
+</body>
+</html>
