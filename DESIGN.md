@@ -17,7 +17,7 @@ Children can start exploring as soon as they see something they want to touch.
 `design-lab/` is a prototype of the interaction patterns (A: read & find, B: read-OK-do, C: play first). It is not linked from the hub menu. Planned direction: C then A, with the B-style OK card only for longer instructions.
 
 ## Audio test criteria
-Run before every push that touches a game: `cd tests && npm install && node audio.cjs`. The test browser is muted. Add `ONLY=sun|teddy|shadow|house` to test one game, and `V=1` to print every clip.
+Run before every push that touches a game: `cd tests && npm install && node audio.cjs`. The test browser is muted. Add `ONLY=sun|teddy|shadow|house` to test one game, and `V=1` to print every clip. Then run `node smoke.cjs`: it plays all four games to the end with real taps, checks the help button and hand, and checks the site works offline.
 
 The test plays each game the way an impatient 6-year-old would. It taps the target the moment it appears, touches other things while the voice is explaining, and presses Next as soon as it shows. It logs every voice clip that starts, gets cut short, or falls back to the device's robot voice. Each game must pass all six checks:
 
