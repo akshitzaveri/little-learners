@@ -69,6 +69,7 @@ def story_lines(t):
         if st.get("done"):
             out.append(card_line(t["ui"]["great"], st["done"]))
     out.extend(t["labels"].values())
+    out.extend(t.get("narration", {}).values())
     return out
 
 

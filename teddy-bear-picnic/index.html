@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Teddy Bear Picnic">
+<title>Teddy Bear Picnic</title>
+<link rel="icon" href="../icon.png">
+<link rel="apple-touch-icon" href="../icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <a href="../" class="pill"><span class="home-icon" aria-hidden="true">⌂</span> <span id="home">All games</span></a>
+    <div id="toolbar" hidden>
+      <button id="language" class="pill" type="button"></button>
+      <button id="sound" class="pill icon-button" type="button"></button>
+    </div>
+  </header>
+  <h1 id="gameTitle">Teddy Bear Picnic</h1>
+
+  <main class="game">
+    <div id="board" class="board">
+      <canvas id="picnic" aria-hidden="true"></canvas>
+      <div class="basket-status" id="basketStatus" hidden>
+        <span aria-hidden="true">🍓</span>
+        <b id="remaining"></b>
+        <span id="basketLabel"></span>
+      </div>
+      <div id="plateButtons" hidden>
+        <button class="bear" type="button" data-plate="0"><span class="flat-bear" aria-hidden="true">🧸</span><span class="bear-label"><span class="bear-name"></span><b></b></span></button>
+        <button class="bear" type="button" data-plate="1"><span class="flat-bear" aria-hidden="true">🧸</span><span class="bear-label"><span class="bear-name"></span><b></b></span></button>
+        <button class="bear" type="button" data-plate="2"><span class="flat-bear" aria-hidden="true">🧸</span><span class="bear-label"><span class="bear-name"></span><b></b></span></button>
+        <button class="bear" type="button" data-plate="3"><span class="flat-bear" aria-hidden="true">🧸</span><span class="bear-label"><span class="bear-name"></span><b></b></span></button>
+      </div>
+    </div>
+
+    <section id="lesson" class="lesson" aria-labelledby="welcome">
+      <div id="landing">
+        <div class="welcome-art" aria-hidden="true">🍓</div>
+        <h2 id="welcome">Let’s share strawberries!</h2>
+        <p lang="gu">ચાલો, સ્ટ્રોબેરી વહેંચીએ!</p>
+        <button id="startGu" class="primary" type="button" lang="gu">ગુજરાતીમાં રમો</button>
+        <button id="startEn" class="secondary" type="button">Play in English</button>
+      </div>
+
+      <div id="activity" hidden>
+        <ol id="progress" class="progress"><li></li><li></li></ol>
+        <div class="prompt">
+          <div>
+            <h2 id="activityTitle" tabindex="-1"></h2>
+            <p id="activityText"></p>
+          </div>
+          <button id="replay" class="icon-button replay" type="button">🗣️</button>
+        </div>
+        <output id="equation" class="equation" hidden></output>
+        <div id="collection" class="collection" hidden>
+          <h3 id="collectionTitle"></h3>
+          <ul id="splits" aria-labelledby="collectionTitle"></ul>
+        </div>
+        <p id="feedback" class="feedback" role="status" hidden></p>
+        <button id="next" class="primary" type="button" hidden></button>
+      </div>
+    </section>
+  </main>
+</div>
+<script src="../shared/three.min.js"></script>
+<script src="../shared/narration.js"></script>
+<script src="text.js"></script>
+<script src="scene.js"></script>
+<script src="game.js"></script>
+<script>
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    navigator.serviceWorker.register('../sw.js').catch(function () {});
+  }
+</script>
+</body>
+</html>

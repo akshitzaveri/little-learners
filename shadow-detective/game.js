@@ -20,71 +20,8 @@
     return;
   }
 
-  var AudioContext = window.AudioContext || window.webkitAudioContext;
-  var audio = null, playing = null, request = 0, muted = false;
-  var bufferPromises = {};
-
-  function stopSpeaking() {
-    request++;
-    if (playing) {
-      playing.stop();
-      playing = null;
-    }
-  }
-
-  // Same UTF-16 hash as Sun, Moon & Earth's make-voice.py.
-  function lineKey(text) {
-    var cleaned = text.replace(/[\uD800-\uDFFF\u2190-\u2BFF\uFE0F\u200D]/g, '').replace(/\s+/g, ' ').trim();
-    var hash = 5381;
-    for (var i = 0; i < cleaned.length; i++) hash = ((hash * 33) ^ cleaned.charCodeAt(i)) >>> 0;
-    return hash.toString(36);
-  }
-
-  function loadClip(key) {
-    if (!bufferPromises[key]) {
-      bufferPromises[key] = new Promise(function (resolve, reject) {
-        var xhr = new XMLHttpRequest();
-        xhr.open('GET', 'voice/' + key + '.mp3');
-        xhr.responseType = 'arraybuffer';
-        xhr.timeout = 8000;
-        xhr.onerror = xhr.ontimeout = reject;
-        xhr.onload = function () {
-          if (xhr.status !== 200) {
-            reject();
-            return;
-          }
-          // Callback form supports Safari on iOS 12.
-          audio.decodeAudioData(xhr.response, resolve, reject);
-        };
-        xhr.send();
-      }).catch(function () {
-        delete bufferPromises[key];
-        return null;
-      });
-    }
-    return bufferPromises[key];
-  }
-
-  function speak(line) {
-    if (muted || !AudioContext || !line) return;
-    stopSpeaking();
-    try {
-      if (!audio) audio = new AudioContext();
-      if (audio.state !== 'running') audio.resume().catch(function () {});
-    } catch (error) {
-      return;
-    }
-    var id = request;
-    loadClip(lineKey(line)).then(function (buffer) {
-      if (!buffer || id !== request) return;
-      var source = audio.createBufferSource();
-      source.buffer = buffer;
-      source.connect(audio.destination);
-      playing = source;
-      source.onended = function () { if (playing === source) playing = null; };
-      source.start();
-    });
-  }
+  var narrator = window.createGameNarrator();
+  var muted = false;
 
   function cardLine(title, body) {
     return title + (/[.!?]$/.test(title) ? ' ' : '. ') + body;
@@ -105,7 +42,7 @@
   }
 
   function speakCurrent() {
-    speak(observation() || cardLine(currentTitle(), currentBody()));
+    if (!muted) narrator.speak(observation() || cardLine(currentTitle(), currentBody()));
   }
 
   function nearestTime(value) {
@@ -250,7 +187,7 @@
 
   $('time').addEventListener('input', function () {
     if (!userDragging) {
-      stopSpeaking();
+      narrator.stop();
       userDragging = true;
     }
     var value = Number(this.value);
@@ -274,7 +211,7 @@
   $('sound').addEventListener('click', function () {
     muted = !muted;
     syncSound();
-    if (muted) stopSpeaking();
+    if (muted) narrator.stop();
     else speakCurrent();
   });
   $('language').addEventListener('click', function () {
@@ -283,6 +220,5 @@
     render(false);
     speakCurrent();
   });
-  window.addEventListener('pagehide', stopSpeaking);
   draw(false);
 }());
