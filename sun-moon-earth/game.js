@@ -142,7 +142,7 @@
         for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
       } catch (e) { actx = null; return; }
     }
-    if (actx.state === 'suspended' && actx.resume) actx.resume();
+    if (actx.state !== 'running' && actx.resume) actx.resume();
   }
   function tone(freq, dur, type, vol, slideTo, delay) {
     if (!actx || muted) return;
@@ -555,7 +555,7 @@
   function showLabel(text, x, y) {
     labelEl.textContent = text; labelEl.style.left = x + 'px'; labelEl.style.top = y + 'px';
     labelEl.className = 'show'; labelTimer = now + 2000;
-    say(text);
+    if (mode !== 'learn' || !isTalking()) say(text);   // never cut off an explanation with a name
   }
 
   // every line the game can say in a language (make-voice.py builds the same list)
@@ -626,6 +626,7 @@
     scene.add(g); ghosts.push(g);
     popIn(g, 400);
   }
+  function whenQuiet(fn) { (function check() { if (isTalking()) after(250, check); else fn(); })(); }
   function hitGhost(g) {
     ghosts.splice(ghosts.indexOf(g), 1);
     scene.remove(g);
@@ -636,9 +637,11 @@
     var ms = g.userData.item.act() || 600;
     c.index++;
     after(ms, function () {
-      if (cur !== c) return;
-      if (c.index < st.items.length) addGhost(st.items[c.index]);
-      else stageDone();
+      whenQuiet(function () {
+        if (cur !== c) return;
+        if (c.index < st.items.length) addGhost(st.items[c.index]);
+        else stageDone();
+      });
     });
   }
   function stageDone() {
@@ -650,8 +653,13 @@
       dots[stageIdx].className = 'dot done';
       setCard('⭐', T().ui.great, T().stages[stageIdx].done, false);
       cardText = cardLine(T().ui.great, T().stages[stageIdx].done);
-      $('nextBtn').textContent = T().ui.next;
-      $('nextBtn').className = 'bigBtn show';
+      say(cardText);
+      after(600, function () {
+        whenQuiet(function () {
+          $('nextBtn').textContent = T().ui.next;
+          $('nextBtn').className = 'bigBtn show';
+        });
+      });
     });
   }
   $('nextBtn').addEventListener('click', function () {
@@ -801,7 +809,7 @@
       if (mode === 'explore') {
         explored[hit.object === home ? 'earth' : hit.object.userData.label] = true;
         if (Object.keys(explored).length === 2) after(1400, function () {
-          if (mode === 'explore') startStage(0);
+          whenQuiet(function () { if (mode === 'explore') startStage(0); });
         });
       }
     }
@@ -870,5 +878,5 @@
 
   // test hook (used for automated checks only)
   window.__game = { hit: function () { if (ghosts.length) hitGhost(ghosts[0]); }, ghosts: ghosts, storyLines: storyLines, lineKey: lineKey,
-    next: function () { $('nextBtn').click(); }, quiet: function () { return !isTalking(); } };
+    next: function () { $('nextBtn').click(); }, quiet: function () { return !isTalking(); }, state: function () { return { mode: mode, stage: stageIdx, ghosts: ghosts.length, next: $('nextBtn').className.indexOf('show') >= 0, ctx: actx && actx.state }; } };
 })();
