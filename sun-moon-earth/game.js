@@ -65,9 +65,9 @@
   function clamp01(x) { return x < 0 ? 0 : (x > 1 ? 1 : x); }
   function rnd(a, b) { return a + Math.random() * (b - a); }
 
-  // all words live in text.js (English + Gujarati); lang is picked on the start screen
-  var TXT = window.GAME_TEXT, lang = 'en';
-  function T() { return TXT[lang]; }
+  // Words and recorded lines live in text.js.
+  var TXT = window.GAME_TEXT;
+  function T() { return TXT.en; }
   var labelRoots = [];
   function label(obj, key) { obj.userData.label = key; labelRoots.push(obj); return obj; }
 
@@ -201,7 +201,7 @@
   if (synth) { pickVoice(); if ('onvoiceschanged' in synth) synth.onvoiceschanged = pickVoice; }
   // Narration: pre-recorded natural voice clips in voice/<key>.mp3 (made by make-voice.py).
   // Any line without a clip falls back to the device's built-in speech.
-  // strip emoji and symbols only (keeps Gujarati letters). Must match clean_line() in make-voice.py.
+  // strip emoji and symbols only. Must match clean_line() in make-voice.py.
   function cleanLine(text) {
     return text.replace(/[\uD800-\uDFFF\u2190-\u2BFF\uFE0F\u200D]/g, '').replace(/\s+/g, ' ').trim();
   }
@@ -268,7 +268,7 @@
       if (ticket !== speechTicket) return;
       if (wantKey === key) pendingSince = 0;
       if (wantKey !== key || muted) return;   // something newer was said meanwhile
-      if (!ok) { if (lang === 'en') speakFallback(text); return; }
+      if (!ok) { speakFallback(text); return; }
       var src = actx.createBufferSource(), g = actx.createGain();
       g.gain.value = 1.0;
       src.buffer = clips[key]; src.connect(g); g.connect(actx.destination);
@@ -559,8 +559,8 @@
   }
 
   // every line the game can say in a language (make-voice.py builds the same list)
-  function storyLines(lg) {
-    var t = TXT[lg], out = [cardLine(t.ui.finaleTitle, t.ui.finaleText)];
+  function storyLines() {
+    var t = TXT.en, out = [cardLine(t.ui.finaleTitle, t.ui.finaleText)];
     if (t.ui.explore) t.ui.explore.split(' ').forEach(function (word) { out.push(word.replace(/[.!?]$/, '')); });
     t.stages.forEach(function (st) {
       (st.prompts || []).forEach(function (prompt) {
@@ -860,16 +860,13 @@
   }
   requestAnimationFrame(loop);
 
-  function begin(lg) {
-    lang = lg;
-    document.documentElement.lang = lg;
+  function begin() {
     unlockAudio();
     $('start').style.display = 'none';
     exploreFirst();
-    preloadVoices(storyLines(lg));
+    preloadVoices(storyLines());
   }
-  $('startEn').addEventListener('click', function () { begin('en'); });
-  $('startGu').addEventListener('click', function () { begin('gu'); });
+  $('startEn').addEventListener('click', begin);
 
   // test hook (used for automated checks only)
   window.__game = { hit: function () { if (ghosts.length) hitGhost(ghosts[0]); }, ghosts: ghosts, storyLines: storyLines, lineKey: lineKey,

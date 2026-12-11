@@ -2,13 +2,13 @@
   'use strict';
 
   function $(id) { return document.getElementById(id); }
-  var text = window.SHADOW_TEXT;
+  var text = window.SHADOW_TEXT.en;
   var directionButtons = $('directions').querySelectorAll('button');
   var timeButtons = $('times').querySelectorAll('button');
   var progressItems = $('progress').querySelectorAll('li');
   var timeNames = ['morning', 'noon', 'afternoon'];
   var icons = ['🌅', '☀️', '🌇'];
-  var lang = 'en', stage = -1, time = 0, guess = -1, result = -1, visits = 0;
+  var stage = -1, time = 0, guess = -1, result = -1, visits = 0;
   var userDragging = false;
   var drawScene;
 
@@ -16,7 +16,7 @@
     drawScene = window.createShadowPlayground($('playground'));
   } catch (error) {
     $('sceneError').hidden = false;
-    $('startGu').disabled = $('startEn').disabled = true;
+    $('startEn').disabled = true;
     return;
   }
 
@@ -28,16 +28,16 @@
   }
 
   function currentTitle() {
-    return stage === 3 ? text[lang].ui.finaleTitle : text[lang].stages[stage].title;
+    return stage === 3 ? text.ui.finaleTitle : text.stages[stage].title;
   }
 
   function currentBody() {
-    return stage === 3 ? text[lang].ui.finaleText : text[lang].stages[stage].text;
+    return stage === 3 ? text.ui.finaleText : text.stages[stage].text;
   }
 
   function observation() {
     if (result === -1) return '';
-    var steps = text[lang].stages[stage === 3 ? 1 : stage].steps;
+    var steps = text.stages[stage === 3 ? 1 : stage].steps;
     return steps[result];
   }
 
@@ -54,7 +54,7 @@
     var missingSun = stage === 2 && guess === -1;
     $('scene').setAttribute('data-time', timeNames[position]);
     $('timeTag').hidden = stage < 0 || missingSun;
-    $('timeTag').textContent = icons[position] + ' ' + text[lang].ui[timeNames[position]];
+    $('timeTag').textContent = icons[position] + ' ' + text.ui[timeNames[position]];
     drawScene({
       time: time,
       sun: !missingSun,
@@ -73,7 +73,7 @@
   }
 
   function render(animate) {
-    var t = text[lang], ui = t.ui;
+    var t = text, ui = t.ui;
     var exploring = stage === 1 || stage === 3;
     var found = (stage === 0 || stage === 2) && result === 1;
     var canAdvance = found || (stage === 1 && visits === 7) || stage === 3;
@@ -105,14 +105,11 @@
     draw(animate);
   }
 
-  function localize() {
-    var t = text[lang], ui = t.ui;
-    document.documentElement.lang = lang;
+  function setLabels() {
+    var t = text, ui = t.ui;
     document.title = ui.gameTitle;
     $('gameTitle').textContent = ui.gameTitle;
     $('homeLabel').textContent = ui.home;
-    $('language').textContent = ui.language;
-    $('language').lang = lang === 'en' ? 'gu' : 'en';
     $('replay').setAttribute('aria-label', ui.replay);
     $('replay').title = ui.replay;
     $('progress').setAttribute('aria-label', ui.progress);
@@ -129,7 +126,7 @@
   }
 
   function syncSound() {
-    var label = muted ? text[lang].ui.soundOff : text[lang].ui.soundOn;
+    var label = muted ? text.ui.soundOff : text.ui.soundOn;
     $('sound').textContent = muted ? '🔇' : '🔊';
     $('sound').setAttribute('aria-label', label);
     $('sound').title = label;
@@ -143,12 +140,10 @@
     userDragging = false;
     render(false);
     $('activityTitle').focus();
-    speakCurrent();
   }
 
-  function begin(language) {
-    lang = language;
-    localize();
+  function begin() {
+    setLabels();
     $('landing').hidden = true;
     $('activity').hidden = $('progress').hidden = $('toolbar').hidden = false;
     $('lesson').setAttribute('aria-labelledby', 'activityTitle');
@@ -198,8 +193,7 @@
     userDragging = false;
     if (result !== -1) speakCurrent();
   });
-  $('startEn').addEventListener('click', function () { begin('en'); });
-  $('startGu').addEventListener('click', function () { begin('gu'); });
+  $('startEn').addEventListener('click', begin);
   $('next').addEventListener('click', function () { enter((stage + 1) % 4); });
   $('replay').addEventListener('click', function () {
     if (muted) {
@@ -213,12 +207,6 @@
     syncSound();
     if (muted) narrator.stop();
     else speakCurrent();
-  });
-  $('language').addEventListener('click', function () {
-    lang = lang === 'en' ? 'gu' : 'en';
-    localize();
-    render(false);
-    speakCurrent();
   });
   draw(false);
 }());

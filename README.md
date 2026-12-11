@@ -1,11 +1,11 @@
 # Little Learners
 
-Interactive 3D learning games for a 6-year-old. They are built to run on an old iPad (iOS 12 Safari) and speak English or Gujarati.
+Interactive 3D learning games for a 6-year-old. They are built to run on an old iPad (iOS 12 Safari) and use short English prompts and spoken explanations.
 
 | Game | Folder | What it teaches |
 |---|---|---|
 | 🏗️ Build a House | `house-builder/` | How a building goes up: plan, dig, foundation, columns and beams, brick walls, roof, door and windows, paint |
-| 🌍 Sun, Moon & Earth | `sun-moon-earth/` | Day and night (Earth spins), a year (orbit around the Sun), the Moon's monthly trip, and why the Moon changes shape (Amas to Poonam) |
+| 🌍 Sun, Moon & Earth | `sun-moon-earth/` | Day and night (Earth spins), a year (orbit around the Sun), the Moon's monthly trip, and why the Moon changes shape (new moon to full moon) |
 | ☀️ Shadow Detective | `shadow-detective/` | Predict a shadow, see how sunlight changes it during the day, and use a shadow to find the Sun |
 | 🍓 Teddy Bear Picnic | `teddy-bear-picnic/` | Split seven strawberries in different ways and share eight equally among four bears |
 
@@ -15,7 +15,7 @@ Interactive 3D learning games for a 6-year-old. They are built to run on an old 
 - `shared/three.min.js` is shared by all games. Games use Three.js r128, the last release that supports WebGL 1 (iOS 12). Write ES2017 JavaScript (no `?.` or `??`), and use touch events rather than pointer events.
 
 ## Narration (per game)
-- All the words are in `<game>/text.js` (`en` and `gu`).
+- All the words are in `<game>/text.js` (`en`).
 - To record them, run `pip install edge-tts`, then `python3 <game>/make-voice.py`. It uses Microsoft's free neural voices and saves the clips in `<game>/voice/`.
 - For Shadow Detective and Teddy Bear Picnic, run `python3 sun-moon-earth/make-voice.py --game <folder>`.
 

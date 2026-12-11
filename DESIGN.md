@@ -8,8 +8,8 @@ Children can start exploring as soon as they see something they want to touch.
 
 ## How a step works
 - **Touch drives the concept.** Every step is something she does to the scene that shows the idea: spin the Earth and the town gets dark, move the torch and the shadow moves. Let her touch freely; things react when touched even when it isn't their turn.
-- **Reading steers.** Each step shows one short sentence (3–6 easy words, large school-style print) saying what to touch: "Spin the Earth." When there is a choice, the sentence names which one, so reading helps her succeed. A wrong touch is never a dead end: it gets a playful reaction and the sentence card flashes.
-- **Voice explains *after* the action, not before.** The "why" comes as a reward once she has done the step, in Gujarati or English. The instruction itself is not read aloud at first.
+- **Reading steers.** Use familiar English words. Each step shows one short sentence (3–6 easy words, large school-style print) saying what to touch: "Spin the Earth." When there is a choice, the sentence names which one, so reading helps her succeed. A wrong touch is never a dead end: it gets a playful reaction and the sentence card flashes.
+- **Voice explains *after* the action, not before.** The "why" comes as a reward once she has done the step, in English. The instruction itself is not read aloud at first.
 - **Help steps in when she's stuck.** After 2 wrong tries or about 10 seconds idle, the 🔊 button on the card glows and reads the sentence word by word. After 3 wrong tries or about 20 seconds, a 👆 hand points to the answer.
 - **Things stay obvious without words.** One thing glows or pulses when it's her turn. Buttons are big. Progress is shown as dots or stars, not text.
 

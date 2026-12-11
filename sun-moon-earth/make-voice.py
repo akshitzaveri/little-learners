@@ -3,19 +3,17 @@
 free neural voices (edge-tts). Run again after editing text.js; existing clips are reused.
 
     pip install edge-tts
-    python3 make-voice.py            # all languages
-    python3 make-voice.py gu         # just Gujarati
+    python3 make-voice.py            # record the English lines
     python3 make-voice.py --game ../shadow-detective
 
-To change a voice, edit "voice" in text.js (e.g. gu-IN-NiranjanNeural for a male Gujarati
-voice, en-IN-NeerjaNeural for Indian English) and delete the voice/ folder first.
+To change the English voice, edit "voice" in text.js and regenerate the clips.
 """
 import argparse, asyncio, json, os, re, tempfile
 
 import edge_tts
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-RATE = {"en": "-5%", "gu": "-8%"}
+RATE = {"en": "-5%"}
 
 
 def load_text(game):

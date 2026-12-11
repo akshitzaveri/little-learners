@@ -63,7 +63,6 @@ h1 {
   line-height: 1.1;
   letter-spacing: -.045em;
 }
-html[lang="gu"] h1 { font-family: inherit; letter-spacing: 0; font-size: 46px; }
 .progress {
   list-style: none;
   flex-wrap: wrap;
@@ -149,7 +148,6 @@ html[lang="gu"] h1 { font-family: inherit; letter-spacing: 0; font-size: 46px; }
 }
 #landing { justify-content: center; }
 h2 { font-size: 29px; letter-spacing: -.035em; line-height: 1.13; margin: 0; }
-html[lang="gu"] h2 { letter-spacing: 0; }
 p { margin: 10px 0 0; color: var(--quiet); font-size: 17px; line-height: 1.42; }
 #landing p { margin-bottom: 18px; }
 .prompt { align-items: flex-start; justify-content: space-between; margin-bottom: 18px; }
@@ -250,7 +248,7 @@ p { margin: 10px 0 0; color: var(--quiet); font-size: 17px; line-height: 1.42; }
 }
 @media (max-width: 450px) {
   .page { padding-right: 12px; padding-left: 12px; }
-  h1, html[lang="gu"] h1 { font-size: 36px; }
+  h1 { font-size: 36px; }
   h2 { font-size: 24px; }
   .scene, .lesson { border-radius: 21px; }
 }

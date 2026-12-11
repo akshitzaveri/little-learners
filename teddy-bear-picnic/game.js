@@ -2,11 +2,11 @@
   'use strict';
 
   function $(id) { return document.getElementById(id); }
-  var text = window.PICNIC_TEXT;
+  var text = window.PICNIC_TEXT.en;
   var narrator = window.createGameNarrator();
   var bears = $('plateButtons').querySelectorAll('button');
   var progress = $('progress').querySelectorAll('li');
-  var lang = 'en', muted = false, round = 0;
+  var muted = false, round = 0;
   var tray, plates, splits;
   var needsFix = false, solved = false;
   var draw;
@@ -19,21 +19,18 @@
   }
 
   function syncSound() {
-    var ui = text[lang].ui;
+    var ui = text.ui;
     var label = muted ? ui.soundOff : ui.soundOn;
     $('sound').textContent = muted ? '🔇' : '🔊';
     $('sound').setAttribute('aria-label', label);
     $('sound').title = label;
   }
 
-  function localize() {
-    var data = text[lang], ui = data.ui;
-    document.documentElement.lang = lang;
+  function setLabels() {
+    var data = text, ui = data.ui;
     document.title = ui.gameTitle;
     $('gameTitle').textContent = ui.gameTitle;
     $('home').textContent = ui.home;
-    $('language').textContent = ui.language;
-    $('language').lang = lang === 'en' ? 'gu' : 'en';
     $('replay').title = ui.replay;
     $('replay').setAttribute('aria-label', ui.replay);
     $('basketLabel').textContent = ui.basket;
@@ -43,14 +40,14 @@
   }
 
   function instructions() {
-    var data = text[lang], stage = data.stages[round];
+    var data = text, stage = data.stages[round];
     return solved
       ? [data.ui.finaleTitle, data.ui.finaleText]
       : [stage.title, stage.text];
   }
 
   function feedback() {
-    var data = text[lang];
+    var data = text;
     if (round === 0 && tray.length === 0) {
       return splits.length >= 3 ? data.narration.ready : data.stages[0].steps[0];
     }
@@ -69,7 +66,7 @@
 
   function speakCurrent() {
     if (round === 0 && !tray.length) {
-      speak([text[lang].narration[plates[0].length], feedback()]);
+      speak([text.narration[plates[0].length], feedback()]);
     } else if (feedback()) {
       speak(feedback());
     } else {
@@ -78,7 +75,7 @@
   }
 
   function render(options) {
-    var ui = text[lang].ui;
+    var ui = text.ui;
     var labels = window.picnicPlatePositions(round);
     var splitting = round === 0 && tray.length === 0;
     var ready = splitting && splits.length >= 3;
@@ -141,12 +138,10 @@
   function enter(next) {
     reset(next);
     $('activityTitle').focus();
-    speakTitle();
   }
 
-  function begin(language) {
-    lang = language;
-    localize();
+  function begin() {
+    setLabels();
     $('landing').hidden = true;
     $('activity').hidden = $('basketStatus').hidden = $('plateButtons').hidden = $('toolbar').hidden = false;
     $('lesson').setAttribute('aria-labelledby', 'activityTitle');
@@ -184,7 +179,7 @@
     if (!tray.length) {
       if (round === 0) {
         rememberSplit();
-        var equation = text[lang].narration[plates[0].length];
+        var equation = text.narration[plates[0].length];
         var hitGoal = before < 3 && splits.length === 3;
         speak(firstSplit || hitGoal ? [equation, feedback()] : equation);
       } else {
@@ -200,8 +195,7 @@
   for (var i = 0; i < bears.length; i++) {
     bears[i].addEventListener('click', function () { share(Number(this.getAttribute('data-plate'))); });
   }
-  $('startGu').addEventListener('click', function () { begin('gu'); });
-  $('startEn').addEventListener('click', function () { begin('en'); });
+  $('startEn').addEventListener('click', begin);
   $('next').addEventListener('click', function () { enter(solved ? 0 : 1); });
   $('replay').addEventListener('click', function () {
     muted = false;
@@ -213,12 +207,6 @@
     syncSound();
     if (muted) narrator.stop();
     else speakCurrent();
-  });
-  $('language').addEventListener('click', function () {
-    lang = lang === 'en' ? 'gu' : 'en';
-    localize();
-    render();
-    speakCurrent();
   });
   reset(0);
 }());
