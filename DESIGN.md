@@ -15,3 +15,19 @@ Children can start exploring as soon as they see something they want to touch.
 
 ## Reference
 `design-lab/` is a prototype of the interaction patterns (A: read & find, B: read-OK-do, C: play first). It is not linked from the hub menu. Planned direction: C then A, with the B-style OK card only for longer instructions.
+
+## Audio test criteria
+Run before every push that touches a game: `cd tests && npm install && node audio.cjs`. The test browser is muted. Add `ONLY=sun|teddy|shadow|house` to test one game, and `V=1` to print every clip.
+
+The test plays each game the way an impatient 6-year-old would. It taps the target the moment it appears, touches other things while the voice is explaining, and presses Next as soon as it shows. It logs every voice clip that starts, gets cut short, or falls back to the device's robot voice. Each game must pass all six checks:
+
+1. **Every success / "why" line is spoken.** Examples: "Great job!" stage endings, "Three ways! Now share eight.", the finale line.
+2. **Success / "why" lines always play to the end.** Nothing she does, and nothing the game does, cuts them off. Anything said meanwhile waits until they finish. The Next button only appears once the line is done.
+3. **The voice never goes silent mid-line.** Everyday feedback, like each new equation as she moves a berry, may be replaced by a *newer* line from her next action, so the voice keeps up with her hand. Tapping something to hear its name never talks over an explanation; the name is shown silently instead.
+4. **Recorded voice only.** No robot voice, no missing clips, no page errors.
+5. **Instructions are not read aloud** unless she taps the speaker button (see "How a step works").
+6. **Sound still works at the end.** The audio engine is still running. On iOS it can also be paused or "interrupted", so every tap tries to wake it.
+
+These checks run in Chrome on a Mac. After a change to how sound works, also play one game through on the iOS 12 iPad.
+
+When you add a game, add an impatient-child run for it to `tests/audio.cjs`, and list its success lines under `must`.

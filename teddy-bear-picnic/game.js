@@ -54,14 +54,25 @@
     return needsFix && !solved ? data.stages[1].steps[tray.length ? 1 : 0] : '';
   }
 
-  function speak(lines) {
-    if (!muted) narrator.speak(lines);
+  function speak(lines, important) {
+    if (!muted) narrator.speak(lines, { important: !!important });
   }
 
-  function speakTitle() {
+  // Show Next only once the voice has finished, so "you did it" lines aren't skipped.
+  var nextWanted = false;
+  function gateNext(show) {
+    nextWanted = show;
+    if (!show) { $('next').hidden = true; return; }
+    if (!$('next').hidden) return;
+    setTimeout(function () {
+      narrator.whenQuiet(function () { if (nextWanted) $('next').hidden = false; });
+    }, 0);
+  }
+
+  function speakTitle(important) {
     var card = instructions();
     var separator = /[.!?]$/.test(card[0]) ? ' ' : '. ';
-    speak(card[0] + separator + card[1]);
+    speak(card[0] + separator + card[1], important);
   }
 
   function speakCurrent() {
@@ -101,7 +112,7 @@
     $('feedback').hidden = !message;
     $('feedback').textContent = message;
     $('feedback').className = ready ? 'feedback ready' : 'feedback';
-    $('next').hidden = !ready && !solved;
+    gateNext(ready || solved);
     $('next').textContent = solved ? ui.again : ui.next;
 
     for (var i = 0; i < progress.length; i++) {
@@ -181,11 +192,11 @@
         rememberSplit();
         var equation = text.narration[plates[0].length];
         var hitGoal = before < 3 && splits.length === 3;
-        speak(firstSplit || hitGoal ? [equation, feedback()] : equation);
+        speak(firstSplit || hitGoal ? [equation, feedback()] : equation, hitGoal);
       } else {
         solved = plates.every(function (plate) { return plate.length === 2; });
         needsFix = !solved;
-        if (solved) speakTitle();
+        if (solved) speakTitle(true);
         else speak(feedback());
       }
     }

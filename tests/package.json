@@ -1,0 +1,6 @@
+{
+  "private": true,
+  "description": "Headless-Chrome tests for Little Learners (see DESIGN.md)",
+  "scripts": { "test": "node audio.cjs" },
+  "dependencies": { "puppeteer-core": "*" }
+}

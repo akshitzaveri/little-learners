@@ -26,3 +26,6 @@ Interactive 3D learning games for a 6-year-old. They are built to run on an old 
 
 ## Testing on the Mac
 Double-click `start-server.command`, then open the address it prints on the iPad.
+
+## Testing
+Run the audio tests before every push: `cd tests && npm install && node audio.cjs`. The criteria are in [DESIGN.md](DESIGN.md#audio-test-criteria).

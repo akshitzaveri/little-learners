@@ -5,7 +5,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SKIP_EXT = (".py", ".pyc", ".md", ".command", ".DS_Store")
 files = ["./"]
 for root, dirs, names in os.walk(HERE):
-    dirs[:] = [d for d in dirs if not d.startswith(".") and d != "__pycache__"]
+    dirs[:] = [d for d in dirs if not d.startswith(".") and d not in ("__pycache__", "tests", "node_modules")]
     for n in sorted(names):
         rel = os.path.relpath(os.path.join(root, n), HERE)
         if n.startswith(".") or n.endswith(SKIP_EXT) or rel == "sw.js":

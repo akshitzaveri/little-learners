@@ -149,7 +149,7 @@
         for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
       } catch (e) { actx = null; return; }
     }
-    if (actx.state === 'suspended' && actx.resume) actx.resume();
+    if (actx.state !== 'running' && actx.resume) actx.resume();
   }
   function tone(freq, dur, type, vol, slideTo, delay) {
     if (!actx || muted) return;
@@ -258,13 +258,21 @@
     wantKey = key;
     loadClip(key, function (ok) {
       if (wantKey !== key || muted) return;   // something newer was said meanwhile
+      wantKey = null;
       if (!ok) { speakFallback(text); return; }
       var src = actx.createBufferSource(), g = actx.createGain();
       g.gain.value = 1.0;
       src.buffer = clips[key]; src.connect(g); g.connect(actx.destination);
+      src.onended = function () { if (narration === src) narration = null; };
       src.start(0); narration = src;
     });
   }
+  // talking = a clip is playing, a clip is still loading, or the fallback voice is speaking
+  function isTalking() {
+    if (muted) return false;
+    return !!(narration || wantKey || (synth && synth.speaking));
+  }
+  function whenQuiet(fn) { (function check() { if (isTalking()) after(250, check); else fn(); })(); }
   function preloadVoices(lines) {
     var i = 0;
     (function next() { if (i < lines.length) loadClip(lineKey(lines[i++]), next); })();
@@ -1008,7 +1016,7 @@
   function showLabel(text, x, y) {
     labelEl.textContent = text; labelEl.style.left = x + 'px'; labelEl.style.top = y + 'px';
     labelEl.className = 'show'; labelTimer = now + 2000;
-    say(text);
+    if (!isTalking()) say(text);   // never cut off an explanation with a name
   }
 
   // ------------------------------------------------------------------
@@ -1101,8 +1109,12 @@
     sfx.ding();
     dots[stageIdx].className = 'dot done';
     setCard('⭐', T().ui.great, T().stages[stageIdx].done, true);
-    $('nextBtn').textContent = T().ui.next;
-    $('nextBtn').className = 'bigBtn show';
+    after(600, function () {
+      whenQuiet(function () {
+        $('nextBtn').textContent = T().ui.next;
+        $('nextBtn').className = 'bigBtn show';
+      });
+    });
   }
   $('nextBtn').addEventListener('click', function () {
     unlockAudio(); sfx.click();
@@ -1120,7 +1132,7 @@
     startConfetti(); buildGarden();
     focus({ y: 1.5, r: 21, phi: 1.0 });
     cam.autoSpin = true;
-    after(2500, function () { $('nextBtn').textContent = T().ui.again; $('nextBtn').className = 'bigBtn show'; });
+    after(2500, function () { whenQuiet(function () { $('nextBtn').textContent = T().ui.again; $('nextBtn').className = 'bigBtn show'; }); });
   }
 
   // ------------------------------------------------------------------

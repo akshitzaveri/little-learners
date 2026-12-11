@@ -41,8 +41,24 @@
     return steps[result];
   }
 
+  function stageComplete() {
+    return ((stage === 0 || stage === 2) && result === 1) || (stage === 1 && visits === 7);
+  }
+
   function speakCurrent() {
-    if (!muted) narrator.speak(observation() || cardLine(currentTitle(), currentBody()));
+    var line = observation();
+    if (!muted) narrator.speak(line || cardLine(currentTitle(), currentBody()), { important: !!line && stageComplete() });
+  }
+
+  // Show Next only once the voice has finished, so "you did it" lines aren't skipped.
+  var nextWanted = false;
+  function gateNext(show) {
+    nextWanted = show;
+    if (!show) { $('next').hidden = true; return; }
+    if (!$('next').hidden) return;
+    setTimeout(function () {
+      narrator.whenQuiet(function () { if (nextWanted) $('next').hidden = false; });
+    }, 0);
   }
 
   function nearestTime(value) {
@@ -90,7 +106,7 @@
     $('feedback').hidden = result === -1;
     $('feedback').textContent = observation();
     $('feedback').className = found ? 'feedback success' : 'feedback';
-    $('next').hidden = !canAdvance;
+    gateNext(canAdvance);
     $('next').textContent = stage === 2 ? ui.freePlay : (stage === 3 ? ui.again : ui.next);
 
     syncChoices(directionButtons, stage === 0 ? guess : -1, stage === 0 && found ? 0 : -1, !found);
