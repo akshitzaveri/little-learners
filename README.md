@@ -20,7 +20,7 @@ Interactive 3D learning games for a 6-year-old. They are built to run on an old 
 - For Shadow Detective and Teddy Bear Picnic, run `python3 sun-moon-earth/make-voice.py --game <folder>`.
 
 ## Adding a game
-1. Copy the most similar game folder as a starting point. `sun-moon-earth/` has the newer conventions: per-tap narration steps, and it waits for the narrator before showing the next target.
+1. Copy the most similar game folder as a starting point. In `sun-moon-earth/`, children can explore first, follow short English prompts and hear an explanation after each action. See [the design principles](DESIGN.md).
 2. Add a card for it in the root `index.html`.
 3. Run `python3 build-sw.py`, then upload.
 

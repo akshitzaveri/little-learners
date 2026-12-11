@@ -58,11 +58,16 @@ def card_line(title, text):
 def story_lines(t):
     # must match storyLines() in game.js
     out = []
+    if t["ui"].get("explore"):
+        out.extend(word.rstrip(".!?") for word in t["ui"]["explore"].split())
     if t["ui"].get("hint"):
         out.append(t["ui"]["hint"])
     out.append(card_line(t["ui"]["finaleTitle"], t["ui"]["finaleText"]))
     for st in t["stages"]:
-        out.append(card_line(st["title"], st["text"]))
+        if st.get("text"):
+            out.append(card_line(st["title"], st["text"]))
+        for prompt in st.get("prompts", []):
+            out.extend(word.rstrip(".!?") for word in prompt.split())
         out.extend(st.get("steps", []))
         if st.get("more"):
             out.append(card_line(st["title"], st["more"]))

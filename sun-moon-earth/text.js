@@ -3,9 +3,9 @@ window.GAME_TEXT = {
     "voice": "en-US-AvaNeural",
     "ui": {
       "next": "Next ▶",
+      "explore": "Explore the sky.",
       "again": "Play again 🔁",
       "great": "Great job!",
-      "hint": "Tap the glowing part!",
       "days": "Days",
       "inset": "Moon from our home",
       "finaleTitle": "You are a space explorer!",
@@ -14,50 +14,59 @@ window.GAME_TEXT = {
     "stages": [
       {
         "title": "Meet the Family",
-        "text": "Look, this is space! Let's meet a very special family. Tap the glowing Sun!",
         "steps": [
-          "This is the Sun. It is a giant ball of fire, a star! It gives us light and keeps us warm. Now tap the Earth!",
-          "This is the Earth, our home! It has blue oceans and green land. Can you see our little house? Now tap the Moon!",
+          "The Sun is a star. Its light warms our home.",
+          "Earth is our home. The blue parts are oceans.",
           "This is the Moon, Earth's best friend. It goes around and around the Earth."
         ],
-        "done": "The Sun, the Earth and the Moon. A space family!"
+        "done": "The Sun, the Earth and the Moon. A space family!",
+        "prompts": [
+          "Find the Sun.",
+          "Find the Earth.",
+          "Find the Moon."
+        ]
       },
       {
         "title": "Day and Night",
-        "text": "Our Earth is always spinning, like a top! Right now it is daytime at our home, because our home faces the Sun. Tap the Earth to spin it.",
         "steps": [
           "Now it is evening at our home. The Sun is going down. Sunset!",
           "Now it is night! Our home faces away from the Sun, into dark space. Time to sleep!",
           "Good morning! Our home turns back towards the Sun. Sunrise!",
           "Noon again! One full spin of the Earth is one whole day!"
         ],
-        "done": "When our side of the Earth faces the Sun, it is day. When it faces away, it is night."
+        "done": "When our side of the Earth faces the Sun, it is day. When it faces away, it is night.",
+        "prompts": [
+          "Spin the Earth."
+        ]
       },
       {
         "title": "One Year",
-        "text": "The Earth also travels around the Sun, on a big round path. Tap the Earth to make it go!",
         "steps": [
           "Off it goes around the Sun! Three months have passed.",
           "Half way around! Six months.",
           "Nine months. Almost there!",
           "All the way around! 365 days. That is one year! On every birthday, the Earth has gone around the Sun once more."
         ],
-        "done": "The Earth takes one whole year to go around the Sun."
+        "done": "The Earth takes one whole year to go around the Sun.",
+        "prompts": [
+          "Move Earth around the Sun."
+        ]
       },
       {
         "title": "The Moon's Trip",
-        "text": "The Moon travels around the Earth. Tap the Moon to send it on its trip!",
         "steps": [
           "One week...",
           "Two weeks. Half way around the Earth!",
           "Three weeks...",
-          "All the way around! About 29 days. That is about one month!"
+          "One trip around Earth takes about twenty-seven days!"
         ],
-        "done": "The Moon goes around the Earth, and the Earth goes around the Sun!"
+        "done": "The Moon goes around the Earth, and the Earth goes around the Sun!",
+        "prompts": [
+          "Move the Moon around Earth."
+        ]
       },
       {
         "title": "Moon Shapes",
-        "text": "The Moon has no light of its own. The Sun shines on it, like a torch on a ball. The little window shows how the Moon looks from our home. Right now we can't see it at all! Tap the Moon.",
         "steps": [
           "A thin slice! This is called a crescent moon.",
           "Half moon! We can see half of the sunny side.",
@@ -68,7 +77,10 @@ window.GAME_TEXT = {
           "A thin crescent again.",
           "New moon! The sunny side faces away from us, so we can't see the Moon. This is Amas! Then it all starts again."
         ],
-        "done": "The Moon never really changes shape. We just see more or less of its sunny side!"
+        "done": "The Moon never really changes shape. We just see more or less of its sunny side!",
+        "prompts": [
+          "Move the Moon again."
+        ]
       }
     ],
     "labels": {
@@ -78,14 +90,12 @@ window.GAME_TEXT = {
       "home": "Our home"
     }
   },
-
   "gu": {
     "voice": "gu-IN-DhwaniNeural",
     "ui": {
       "next": "આગળ ▶",
       "again": "ફરી રમો 🔁",
       "great": "શાબાશ!",
-      "hint": "ચમકતી વસ્તુ પર ટેપ કરો!",
       "days": "દિવસ",
       "inset": "આપણા ઘરેથી ચંદ્ર",
       "finaleTitle": "વાહ! તું તો સ્પેસ એક્સપ્લોરર છે!",
@@ -94,17 +104,15 @@ window.GAME_TEXT = {
     "stages": [
       {
         "title": "સ્પેસનું ફેમિલી",
-        "text": "જુઓ, આ છે સ્પેસ! ચાલો એક ખાસ ફેમિલીને મળીએ. ચમકતા સૂર્ય પર ટેપ કરો!",
         "steps": [
-          "આ છે સૂર્ય. એ આગનો એક મોટો ગોળો છે, એક સ્ટાર! એ આપણને પ્રકાશ અને ગરમી આપે છે. હવે પૃથ્વી પર ટેપ કરો!",
-          "આ છે પૃથ્વી, આપણું ઘર! એમાં વાદળી સમુદ્ર અને લીલી જમીન છે. આપણું નાનું ઘર દેખાય છે? હવે ચંદ્ર પર ટેપ કરો!",
+          "સૂર્ય એક તારો છે. એ આપણને પ્રકાશ અને ગરમી આપે છે.",
+          "પૃથ્વી આપણું ઘર છે. વાદળી ભાગ જુઓ, ત્યાં સમુદ્ર છે.",
           "આ છે ચંદ્ર, પૃથ્વીનો પાક્કો દોસ્ત. એ પૃથ્વીની આસપાસ ગોળ ગોળ ફરે છે."
         ],
         "done": "સૂર્ય, પૃથ્વી અને ચંદ્ર. સ્પેસનું એક ફેમિલી!"
       },
       {
         "title": "દિવસ અને રાત",
-        "text": "આપણી પૃથ્વી ભમરડાની જેમ સતત ફરતી રહે છે! અત્યારે આપણા ઘરે દિવસ છે, કારણ કે આપણું ઘર સૂર્ય તરફ છે. પૃથ્વીને ફેરવવા એના પર ટેપ કરો.",
         "steps": [
           "હવે આપણા ઘરે સાંજ પડી. સૂર્ય આથમે છે. સનસેટ!",
           "હવે રાત પડી! આપણું ઘર સૂર્યથી દૂર, અંધારી બાજુ છે. સૂવાનો સમય!",
@@ -115,7 +123,6 @@ window.GAME_TEXT = {
       },
       {
         "title": "એક વર્ષ",
-        "text": "પૃથ્વી સૂર્યની આસપાસ પણ એક મોટા ગોળ રસ્તે ફરે છે. પૃથ્વીને ચલાવવા એના પર ટેપ કરો!",
         "steps": [
           "પૃથ્વી સૂર્યની આસપાસ ચાલી! ત્રણ મહિના થઈ ગયા.",
           "અડધું ચક્કર પૂરું! છ મહિના.",
@@ -126,18 +133,16 @@ window.GAME_TEXT = {
       },
       {
         "title": "ચંદ્રની સફર",
-        "text": "ચંદ્ર પૃથ્વીની આસપાસ ફરે છે. ચંદ્રને એની સફર પર મોકલવા એના પર ટેપ કરો!",
         "steps": [
           "એક અઠવાડિયું...",
           "બે અઠવાડિયાં. પૃથ્વીની આસપાસ અડધું ચક્કર!",
           "ત્રણ અઠવાડિયાં...",
-          "આખું ચક્કર પૂરું! લગભગ ઓગણત્રીસ દિવસ, એટલે લગભગ એક મહિનો!"
+          "આખું ચક્કર પૂરું! ચંદ્રને પૃથ્વીનું એક ચક્કર પૂરું કરતાં લગભગ સત્તાવીસ દિવસ લાગે છે."
         ],
         "done": "ચંદ્ર પૃથ્વીની આસપાસ ફરે છે, અને પૃથ્વી સૂર્યની આસપાસ!"
       },
       {
         "title": "ચંદ્રના આકાર",
-        "text": "ચંદ્ર પાસે પોતાનો પ્રકાશ નથી. ટોર્ચનો પ્રકાશ દડા પર પડે, એમ સૂર્યનો પ્રકાશ ચંદ્ર પર પડે છે. નાની બારીમાં જુઓ, આપણા ઘરેથી ચંદ્ર આવો દેખાય છે. અત્યારે તો એ દેખાતો જ નથી! ચંદ્ર પર ટેપ કરો.",
         "steps": [
           "ચંદ્રની પાતળી ચીરી! એને બીજનો ચંદ્ર કહેવાય.",
           "અડધો ચંદ્ર! હવે સૂર્યવાળી બાજુનો અડધો ભાગ દેખાય છે.",

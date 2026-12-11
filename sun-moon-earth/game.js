@@ -30,7 +30,7 @@
 
   var scene = new THREE.Scene();
   var camera = new THREE.PerspectiveCamera(45, 1, 0.1, 500);
-  camera.layers.enable(1);                       // layer 1 = the Sun, layer 2 = helpers (ghosts, paths, arrow):
+  camera.layers.enable(1);                       // layer 1 = the Sun, layer 2 = helpers (ghosts and paths):
   camera.layers.enable(2);                       // both hidden from the "view from home" window
   var eyeCam = new THREE.PerspectiveCamera(36, 1, 0.05, 500);
 
@@ -238,7 +238,11 @@
     xhr.onerror = function () { finish(false); };
     xhr.send();
   }
+  var speechTicket = 0;
   function stopTalking() {
+    speechTicket++;
+    var activeWord = document.querySelector('#clue .reading');
+    if (activeWord) activeWord.className = '';
     wantKey = null;
     pendingSince = 0;
     if (narration) { try { narration.stop(0); } catch (e) { /* already stopped */ } narration = null; }
@@ -257,9 +261,11 @@
     if (muted) return;
     stopTalking();
     var key = lineKey(text);
+    var ticket = speechTicket;
     wantKey = key;
     pendingSince = now || 1;
     loadClip(key, function (ok) {
+      if (ticket !== speechTicket) return;
       if (wantKey === key) pendingSince = 0;
       if (wantKey !== key || muted) return;   // something newer was said meanwhile
       if (!ok) { if (lang === 'en') speakFallback(text); return; }
@@ -388,12 +394,9 @@
   function ghostAround(obj, r) {
     var g = new THREE.Mesh(sphereGeo, ghostMat);
     obj.getWorldPosition(g.position); g.scale.set(r, r, r); g.layers.set(2);
+    g.userData.body = obj;
     return g;
   }
-  var arrow = new THREE.Mesh(new THREE.ConeGeometry(0.35, 0.8, 12), new THREE.MeshBasicMaterial({ color: 0xff7f11 }));
-  arrow.rotation.x = Math.PI; arrow.visible = false; arrow.layers.set(2); scene.add(arrow);
-  var arrowPulse = 0;
-
   // ------------------------------------------------------------------
   // Actions
   // ------------------------------------------------------------------
@@ -404,7 +407,7 @@
     var s = obj.scale.x;
     tween(700, function (k) { var f = s * (1 + Math.sin(k * Math.PI) * amt); obj.scale.set(f, f, f); }, linear);
   }
-  function stepLine(i) { var st = T().stages[stageIdx]; setCard(STAGES[stageIdx].emoji, st.title, st.steps[i], false); say(st.steps[i]); }
+  function stepLine(i) { var st = T().stages[stageIdx]; $('cardText').textContent = st.steps[i]; cardText = st.steps[i]; say(cardText); }
   function easeInOut(k) { return k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; }
   function spinTo(target, dur) {
     var from = earth.rotation.y;
@@ -414,9 +417,6 @@
     var from = moonA;
     tween(dur, function (k) { moonA = from + (target - from) * k; placeMoon(); }, easeInOut);
   }
-  // nearest angle >= current that equals target (mod 2pi)
-  function ahead(cur, target) { var d = (target - cur) % (Math.PI * 2); if (d < 0) d += Math.PI * 2; return cur + d; }
-
   // ------------------------------------------------------------------
   // Stages (all words live in text.js)
   // ------------------------------------------------------------------
@@ -437,9 +437,9 @@
     },
     {
       emoji: '🌗', focus: { follow: earthPivot, r: 5.5, phi: 1.25, theta: 0 },
-      onStart: function () { spinTo(noonSpin(), 1500); },
+      onStart: function () { earth.rotation.y = noonSpin(); },
       items: seq(4, function () { return ghostAround(earth, 1.4); }, function (i) {
-        spinTo(noonSpin() + (i + 1) * Math.PI / 2, 1600); sfx.boing(); stepLine(i); return 1700;
+        spinTo(noonSpin() + (i + 1) * Math.PI / 2, 1600); sfx.boing(); after(1600, function () { stepLine(i); }); return 1700;
       })
     },
     {
@@ -456,7 +456,7 @@
         after(2800, function () { stepLine(i); });
         return 3000;
       }),
-      onDone: function () { orbitA = 0; placeEarth(); hideCounter(); return 0; }
+      onDone: function () { orbitA = 0; placeEarth(); return 0; }
     },
     {
       emoji: '🌙', focus: { follow: earthPivot, r: 8.5, phi: 0.8, theta: 0 },
@@ -466,16 +466,15 @@
         sfx.whoosh();
         tween(2200, function (k) {
           moonA = m0 + k * Math.PI / 2; placeMoon();
-          moonDays = Math.round(d0 + k * (i === 3 ? 29 - d0 : 7)); showCounter(moonDays);
+          moonDays = Math.round(d0 + k * (i === 3 ? 27 - d0 : 7)); showCounter(moonDays);
         }, easeInOut);
         after(2200, function () { stepLine(i); });
         return 2400;
-      }),
-      onDone: function () { hideCounter(); return 0; }
+      })
     },
     {
       emoji: '🌓', focus: { follow: earthPivot, r: 8.5, phi: 0.75, theta: 0 },
-      onStart: function () { moonTo(ahead(moonA, orbitA + Math.PI), 1800); setInset(true); },
+      onStart: function () { moonA = orbitA + Math.PI; placeMoon(); setInset(true); },
       items: seq(8, function () { return ghostAround(moon, 0.6); }, function (i) {
         moonTo(moonA + Math.PI / 4, 1500); sfx.pop();
         after(1500, function () { stepLine(i); });
@@ -499,7 +498,47 @@
     cardText = speak === false ? text : cardLine(title, text);
     if (speak) say(cardText);
   }
-  $('speakBtn').addEventListener('click', function () { unlockAudio(); say(cardText); });
+  function showPrompt(sentence) {
+    var clue = $('clue');
+    clue.textContent = '';
+    if (!sentence) return;
+    sentence.split(' ').forEach(function (word, index) {
+      if (index) clue.appendChild(document.createTextNode(' '));
+      var span = document.createElement('span');
+      span.textContent = word;
+      clue.appendChild(span);
+    });
+  }
+  function readPrompt() {
+    stopTalking();
+    var ticket = speechTicket;
+    var words = $('clue').children;
+    function read(index) {
+      if (ticket !== speechTicket || index >= words.length) return;
+      var word = words[index];
+      var key = lineKey(word.textContent.replace(/[.!?]$/, ''));
+      loadClip(key, function (ok) {
+        if (ticket !== speechTicket) return;
+        if (!ok) { read(index + 1); return; }
+        var src = actx.createBufferSource();
+        src.buffer = clips[key]; src.connect(actx.destination);
+        narration = src;
+        word.className = 'reading';
+        src.onended = function () {
+          if (ticket !== speechTicket) return;
+          word.className = ''; narration = null; read(index + 1);
+        };
+        src.start(0);
+      });
+    }
+    read(0);
+  }
+  $('speakBtn').addEventListener('click', function () {
+    unlockAudio();
+    muted = false; $('soundBtn').textContent = '🔊';
+    if ($('clue').children.length) readPrompt();
+    else if (cardText) say(cardText);
+  });
   $('soundBtn').addEventListener('click', function () {
     muted = !muted; $('soundBtn').textContent = muted ? '🔇' : '🔊';
     if (muted) stopTalking(); else { unlockAudio(); sfx.click(); }
@@ -521,9 +560,12 @@
 
   // every line the game can say in a language (make-voice.py builds the same list)
   function storyLines(lg) {
-    var t = TXT[lg], out = [t.ui.hint, cardLine(t.ui.finaleTitle, t.ui.finaleText)];
+    var t = TXT[lg], out = [cardLine(t.ui.finaleTitle, t.ui.finaleText)];
+    if (t.ui.explore) t.ui.explore.split(' ').forEach(function (word) { out.push(word.replace(/[.!?]$/, '')); });
     t.stages.forEach(function (st) {
-      out.push(cardLine(st.title, st.text));
+      (st.prompts || []).forEach(function (prompt) {
+        prompt.split(' ').forEach(function (word) { out.push(word.replace(/[.!?]$/, '')); });
+      });
       (st.steps || []).forEach(function (s) { out.push(s); });
       if (st.done) out.push(cardLine(t.ui.great, st.done));
     });
@@ -535,24 +577,47 @@
   // Game flow
   // ------------------------------------------------------------------
   var stageIdx = -1, mode = 'learn', ghosts = [], cur = null;
-  var missCount = 0, lastHint = -99999;
+  var missCount = 0, idleSince = 0, nudgeUntil = 0;
 
-  // wait until the narrator has finished talking, so taps don't cut explanations short
-  function whenQuiet(fn) { (function check() { if (isTalking()) after(250, check); else fn(); })(); }
+  function resetHelp() {
+    missCount = 0; idleSince = now; nudgeUntil = 0;
+    $('speakBtn').classList.remove('ready');
+    $('card').classList.remove('nudge');
+    $('guideHand').hidden = true;
+  }
+
+  var explored = {};
+  function exploreFirst() {
+    mode = 'explore';
+    stageIdx = 0;
+    focus(STAGES[0].focus);
+    cam.target.copy(cam.dTarget);
+    cam.radius = cam.dRadius; cam.phi = cam.dPhi; cam.theta = cam.dTheta;
+    updateCamera(0);
+    setCard(STAGES[0].emoji, T().stages[0].title, '', false);
+    showPrompt(TXT.en.ui.explore);
+    $('nextBtn').textContent = T().ui.next;
+    $('nextBtn').className = 'bigBtn show';
+  }
 
   function startStage(i) {
+    mode = 'learn';
+    hideCounter();
     stageIdx = i;
     var st = STAGES[i], tx = T().stages[i];
     dots.forEach(function (d, k) { d.className = 'dot' + (k < i ? ' done' : (k === i ? ' now' : '')); });
     $('nextBtn').className = 'bigBtn';
-    setCard(st.emoji, tx.title, tx.text, true);
+    stopTalking();
+    setCard(st.emoji, tx.title, '', false);
     focus(st.focus);
     if (st.onStart) st.onStart();
     cur = { st: st, index: 0 };
-    var c = cur;
-    after(400, function () { whenQuiet(function () { if (cur === c) addGhost(st.items[0]); }); });
+    addGhost(st.items[0]);
   }
   function addGhost(item) {
+    var prompts = TXT.en.stages[stageIdx].prompts;
+    showPrompt(prompts[cur.index] || prompts[0]);
+    resetHelp();
     var g = item.ghost();
     g.userData.item = item;
     g.userData.center = g.position.clone();
@@ -564,17 +629,16 @@
   function hitGhost(g) {
     ghosts.splice(ghosts.indexOf(g), 1);
     scene.remove(g);
-    missCount = 0;
+    resetHelp();
+    stopTalking();
+    showPrompt('');
     var c = cur, st = c.st;
     var ms = g.userData.item.act() || 600;
     c.index++;
-    after(ms + 300, function () {
+    after(ms, function () {
       if (cur !== c) return;
-      whenQuiet(function () {
-        if (cur !== c) return;
-        if (c.index < st.items.length) addGhost(st.items[c.index]);
-        else stageDone();
-      });
+      if (c.index < st.items.length) addGhost(st.items[c.index]);
+      else stageDone();
     });
   }
   function stageDone() {
@@ -584,7 +648,8 @@
     after(extra, function () {
       sfx.ding();
       dots[stageIdx].className = 'dot done';
-      setCard('⭐', T().ui.great, T().stages[stageIdx].done, true);
+      setCard('⭐', T().ui.great, T().stages[stageIdx].done, false);
+      cardText = cardLine(T().ui.great, T().stages[stageIdx].done);
       $('nextBtn').textContent = T().ui.next;
       $('nextBtn').className = 'bigBtn show';
     });
@@ -592,6 +657,7 @@
   $('nextBtn').addEventListener('click', function () {
     unlockAudio(); sfx.click();
     if (mode === 'play') { location.reload(); return; }
+    if (mode === 'explore') { startStage(0); return; }
     if (stageIdx + 1 < STAGES.length) startStage(stageIdx + 1);
     else finale();
   });
@@ -646,13 +712,21 @@
   }
   function zoomTo(r) { cam.dRadius = cam.radius = Math.max(3, Math.min(60, r)); cam.lastTouch = now; }
 
+  function dragTarget(x, y) {
+    return stageIdx === 1 && pick(x, y).target;
+  }
+  function dragScene(gesture, dx, dy) {
+    if (gesture.planet) {
+      if (ghosts[0] === gesture.planet) hitGhost(gesture.planet);
+    } else rotateBy(dx, dy);
+  }
   var ts = { sx: 0, sy: 0, lx: 0, ly: 0, moved: false, multi: false, t0: 0, pd: 0, pr: 0 };
   function tdist(e) { var a = e.touches[0], b = e.touches[1]; return Math.sqrt(Math.pow(a.clientX - b.clientX, 2) + Math.pow(a.clientY - b.clientY, 2)); }
   canvas.addEventListener('touchstart', function (e) {
     e.preventDefault(); unlockAudio();
     if (e.touches.length === 1) {
       var t = e.touches[0];
-      ts.sx = ts.lx = t.clientX; ts.sy = ts.ly = t.clientY; ts.moved = false; ts.multi = false; ts.t0 = now;
+      ts.sx = ts.lx = t.clientX; ts.sy = ts.ly = t.clientY; ts.moved = false; ts.multi = false; ts.t0 = now; ts.planet = dragTarget(t.clientX, t.clientY);
     } else if (e.touches.length === 2) {
       ts.multi = true; ts.pd = tdist(e); ts.pr = cam.radius;
     }
@@ -662,7 +736,7 @@
     if (e.touches.length === 1 && !ts.multi) {
       var t = e.touches[0];
       if (!ts.moved && Math.abs(t.clientX - ts.sx) + Math.abs(t.clientY - ts.sy) > 12) ts.moved = true;
-      if (ts.moved) rotateBy(t.clientX - ts.lx, t.clientY - ts.ly);
+      if (ts.moved) dragScene(ts, t.clientX - ts.lx, t.clientY - ts.ly);
       ts.lx = t.clientX; ts.ly = t.clientY;
     } else if (e.touches.length === 2) {
       zoomTo(ts.pr * ts.pd / Math.max(1, tdist(e)));
@@ -679,11 +753,11 @@
   document.addEventListener('touchmove', function (e) { if (e.target === canvas || e.touches.length > 1) e.preventDefault(); }, { passive: false });
 
   var mouse = { down: false, sx: 0, sy: 0, lx: 0, ly: 0, moved: false };
-  canvas.addEventListener('mousedown', function (e) { unlockAudio(); mouse.down = true; mouse.sx = mouse.lx = e.clientX; mouse.sy = mouse.ly = e.clientY; mouse.moved = false; });
+  canvas.addEventListener('mousedown', function (e) { unlockAudio(); mouse.down = true; mouse.sx = mouse.lx = e.clientX; mouse.sy = mouse.ly = e.clientY; mouse.moved = false; mouse.planet = dragTarget(e.clientX, e.clientY); });
   window.addEventListener('mousemove', function (e) {
     if (!mouse.down) return;
     if (!mouse.moved && Math.abs(e.clientX - mouse.sx) + Math.abs(e.clientY - mouse.sy) > 6) mouse.moved = true;
-    if (mouse.moved) rotateBy(e.clientX - mouse.lx, e.clientY - mouse.ly);
+    if (mouse.moved) dragScene(mouse, e.clientX - mouse.lx, e.clientY - mouse.ly);
     mouse.lx = e.clientX; mouse.ly = e.clientY;
   });
   window.addEventListener('mouseup', function (e) {
@@ -701,43 +775,39 @@
   }
   var raycaster = new THREE.Raycaster(), ndc = new THREE.Vector2(), proj = new THREE.Vector3();
   raycaster.layers.enable(1); raycaster.layers.enable(2);
-  function onTap(x, y) {
-    if (stageIdx < 0) return;
+  function pick(x, y) {
     ndc.set((x / window.innerWidth) * 2 - 1, -(y / window.innerHeight) * 2 + 1);
     raycaster.setFromCamera(ndc, camera);
-
-    if (ghosts.length) {
-      var gh = raycaster.intersectObjects(ghosts, false);
-      var g = gh.length ? gh[0].object : null;
-      if (!g) {
-        var best = 90, bi = -1;
-        for (var i = 0; i < ghosts.length; i++) {
-          proj.copy(ghosts[i].userData.center).project(camera);
-          var sx = (proj.x + 1) / 2 * window.innerWidth, sy = (1 - proj.y) / 2 * window.innerHeight;
-          var d = Math.sqrt((sx - x) * (sx - x) + (sy - y) * (sy - y));
-          if (d < best) { best = d; bi = i; }
-        }
-        if (bi >= 0) g = ghosts[bi];
-      }
-      if (g) { hitGhost(g); return; }
-    }
-
-    var hits = raycaster.intersectObjects(labelRoots, true).filter(function (h) { return isShown(h.object); });
-    var lbl = null;
-    for (var h = 0; h < hits.length && !lbl; h++) {
-      var o = hits[h].object;
-      while (o && !o.userData.label) o = o.parent;
-      if (o) lbl = T().labels[o.userData.label] || o.userData.label;
-    }
-    if (ghosts.length) {
-      missCount++;
-      if (missCount >= 2 && now - lastHint > 6000) {
-        lastHint = now; missCount = 0; arrowPulse = now;
-        sfx.boing(); say(T().ui.hint);
-        return;
+    var hits = raycaster.intersectObjects(labelRoots, false);
+    var object = hits.length && isShown(hits[0].object) ? hits[0].object : null;
+    var g = ghosts[0];
+    if (!g) return { object: object };
+    // A direct touch on a different planet takes precedence over the generous hit area.
+    if (object) return { object: object, target: (object === g.userData.body ||
+      (object === home && g.userData.body === earth)) ? g : null };
+    proj.copy(g.userData.center).project(camera);
+    var dx = (proj.x + 1) * window.innerWidth / 2 - x;
+    var dy = (1 - proj.y) * window.innerHeight / 2 - y;
+    var near = proj.z >= -1 && proj.z <= 1 && dx * dx + dy * dy <= 40 * 40;
+    return { target: near || raycaster.intersectObject(g).length ? g : null };
+  }
+  function onTap(x, y) {
+    if (stageIdx < 0) return;
+    var hit = pick(x, y);
+    if (hit.target) { hitGhost(hit.target); return; }
+    if (hit.object) {
+      var label = T().labels[hit.object.userData.label];
+      sfx.click(); showLabel(label, x, y);
+      if (mode === 'explore') {
+        explored[hit.object === home ? 'earth' : hit.object.userData.label] = true;
+        if (Object.keys(explored).length === 2) after(1400, function () {
+          if (mode === 'explore') startStage(0);
+        });
       }
     }
-    if (lbl && (!isTalking() || mode === 'play' || !ghosts.length)) { sfx.click(); showLabel(lbl, x, y); }
+    if (ghosts.length) {
+      missCount++; idleSince = now; nudgeUntil = now + 450;
+    }
   }
 
   // ------------------------------------------------------------------
@@ -759,11 +829,17 @@
 
     ghostMat.opacity = 0.22 + 0.3 * (0.5 + 0.5 * Math.sin(t * 0.006));
     if (ghosts.length) {
-      var g0 = ghosts[0], s = Math.max(0.5, Math.min(1.6, g0.userData.size * 0.7));
-      s *= now - arrowPulse < 1500 ? 1.6 : 1;
-      arrow.visible = true; arrow.scale.set(s, s, s);
-      arrow.position.set(g0.userData.center.x, g0.userData.top + s * (0.9 + Math.abs(Math.sin(t * 0.005)) * 0.6), g0.userData.center.z);
-    } else arrow.visible = false;
+      var elapsed = now - idleSince;
+      $('speakBtn').classList.toggle('ready', missCount >= 2 || elapsed >= 10000);
+      $('card').classList.toggle('nudge', now < nudgeUntil);
+      var hand = $('guideHand');
+      hand.hidden = missCount < 3 && elapsed < 20000;
+      if (!hand.hidden) {
+        proj.copy(ghosts[0].userData.center).project(camera);
+        hand.style.left = ((proj.x + 1) * window.innerWidth / 2) + 'px';
+        hand.style.top = ((1 - proj.y) * window.innerHeight / 2 + 6) + 'px';
+      }
+    }
     if (labelTimer && now > labelTimer) { labelEl.className = ''; labelTimer = 0; }
 
     renderer.setScissorTest(false);
@@ -787,9 +863,9 @@
   function begin(lg) {
     lang = lg;
     document.documentElement.lang = lg;
-    unlockAudio(); sfx.fanfare();
+    unlockAudio();
     $('start').style.display = 'none';
-    startStage(0);
+    exploreFirst();
     preloadVoices(storyLines(lg));
   }
   $('startEn').addEventListener('click', function () { begin('en'); });

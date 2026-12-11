@@ -124,6 +124,14 @@
     #cardText { font-size: 15px; }
     .dot { width: 30px; height: 30px; line-height: 30px; font-size: 16px; margin: 0 2px; }
   }
+  #clue { color: #273952; font-size: 29px; font-weight: 750; line-height: 1.25; }
+  #clue span { display: inline-block; border-radius: 5px; }
+  #clue span.reading { background: #ffe17d; }
+  #cardTitle { font-size: 18px; }
+  #card.nudge { box-shadow: 0 0 0 5px #ffd461; }
+  #speakBtn.ready { background: #ffe17d; box-shadow: 0 0 0 4px #ffb63b; }
+  #guideHand { position: fixed; pointer-events: none; font-size: 36px; transform: translate(-50%, 0); }
+  @media (max-width: 700px) { #clue { font-size: 24px; } }
 </style>
 </head>
 <body>
@@ -137,14 +145,16 @@
   <div id="cardEmoji">🌍</div>
   <div id="cardBody">
     <div id="cardTitle">Sun, Moon &amp; Earth</div>
+    <div id="clue" lang="en"></div>
     <div id="cardText"></div>
   </div>
-  <button id="speakBtn" aria-label="Read aloud">🗣️</button>
+  <button id="speakBtn" aria-label="Read aloud">🔊</button>
 </div>
 
 <button id="nextBtn" class="bigBtn">Next ▶</button>
 <div id="counter"></div>
 <div id="inset"><div id="insetCap"></div></div>
+<div id="guideHand" aria-hidden="true" hidden>👆</div>
 <div id="label"></div>
 
 <div id="start">
