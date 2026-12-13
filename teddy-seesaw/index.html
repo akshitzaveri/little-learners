@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Teddy Seesaw · Little Learners</title><link rel="stylesheet" href="style.css"></head>
+<body><main>
+<header><a href="../" aria-label="All games">‹ Games</a><h1>Teddy Seesaw</h1><button id="sound" aria-pressed="true">Sound on</button></header>
+<section id="park" aria-label="Playground seesaw">
+<div class="sun"></div><div class="cloud"></div><div class="hill"></div>
+<div class="flowers" aria-hidden="true">✿　✿　✿</div><div class="friend" aria-hidden="true">🐰</div><div class="pivot"></div><div id="beam" aria-hidden="true">
+<span class="seat"></span><span class="seat"></span><span class="seat"></span><span class="seat"></span>
+</div><div id="targets">
+<button data-seat="0"></button><button data-seat="1"></button><button data-seat="2"></button><button data-seat="3"></button>
+</div>
+<div class="counts"><span id="left"></span><span id="right"></span></div>
+</section>
+<section class="panel"><h2 id="prompt" aria-live="polite">Can you balance the bears?</h2>
+<div id="welcome"><button id="startEn">Play</button> <button id="sandbox">Just try it</button></div>
+<div id="tools" hidden><span id="pool"></span> <button id="lift">Pick up</button> <button id="help" aria-label="Hear a hint">Hear a hint</button><button id="next" hidden>Next ›</button><button id="again" hidden>Play again</button></div></section>
+</main><script src="../shared/narration.js"></script><script src="text.js"></script><script src="game.js"></script></body></html>

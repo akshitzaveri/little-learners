@@ -76,6 +76,21 @@
       return clips[key];
     }
 
+    function wake() {
+      if (!AudioContext) return false;
+      try {
+        if (!audio) audio = new AudioContext();
+        // iOS can leave the context 'suspended' or 'interrupted'; every tap gets a chance to wake it.
+        if (audio.state !== 'running') {
+          var resume = audio.resume();
+          if (resume) resume.catch(function () {});
+        }
+        return true;
+      } catch (error) {
+        return false;
+      }
+    }
+
     function speak(lines, opts) {
       if (!AudioContext || !lines) return;
       var isImportant = !!(opts && opts.important);
@@ -84,16 +99,7 @@
         return;
       }
       halt();
-      try {
-        if (!audio) audio = new AudioContext();
-        // iOS can leave the context 'suspended' or 'interrupted'; every tap gets a chance to wake it.
-        if (audio.state !== 'running') {
-          var resume = audio.resume();
-          if (resume) resume.catch(function () {});
-        }
-      } catch (error) {
-        return;
-      }
+      if (!wake()) return;
 
       var queue = Array.isArray(lines) ? lines : [lines];
       var id = request;
@@ -127,6 +133,6 @@
     }
 
     window.addEventListener('pagehide', stop);
-    return { speak: speak, stop: stop, whenQuiet: whenQuiet };
+    return { wake: wake, speak: speak, stop: stop, whenQuiet: whenQuiet };
   };
 }());

@@ -1,0 +1,30 @@
+* { box-sizing: border-box; }
+body { margin: 0; background: #fff7e5; color: #263e32; font: 600 18px "Trebuchet MS", sans-serif; }
+body.room { background: #fff0e4; color: #503744; }
+body.tree { background: #edf5e9; color: #244941; }
+main { max-width: 930px; margin: auto; padding: 12px 18px 24px; }
+header { display: flex; align-items: center; justify-content: space-between; }
+a { color: inherit; text-decoration: none; padding: 10px; }
+button, input { font: inherit; }
+button { cursor: pointer; touch-action: manipulation; }
+header button, #actions button { padding: 9px 16px; min-height: 44px; border: 2px solid #42604d; border-radius: 14px; background: #fffdf4; color: inherit; }
+h1 { font: bold 36px Georgia,serif; margin: 5px 0 12px; }
+.world { position: relative; overflow: hidden; border-radius: 24px; border: 3px solid #445f4e; box-shadow: 0 5px #c5c9a5; touch-action: manipulation; }
+canvas { width: 100%; display: block; }
+#spots { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+.spot { position: absolute; transform: translate(-50%,-50%); width: 10%; height: 19%; min-width: 44px; min-height: 44px; border-radius: 50%; border: 2px dashed rgba(36,74,51,.72); background: rgba(255,252,215,.09); }
+.spot:active,.spot:focus { background: rgba(255,232,126,.3); }
+.desk { text-align: center; }
+h2 { font-size: 26px; margin: 18px 0 10px; }
+#actions { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; }
+#actions > * { margin: 3px 5px; }
+#actions button:first-child { background: #2b634b; color: white; }
+#actions input[type=text] { max-width: 88%; border: 2px solid #567562; border-radius: 10px; padding: 10px; }
+#actions input[type=range] { width: 180px; min-height: 44px; }
+@media(max-width:600px) { main { padding: 6px; } h1 { font-size: 25px; } h2 { font-size: 21px; } .world { border-radius: 14px; } }
+.teddy-rangoli { background: #fcf0df; color: #632d46; }
+.teddy-water-play { background: #e9f6f3; color: #245765; }
+.missing-strawberry { background: #fff4dd; color: #4d4930; }
+.puppet-show { background: #fbefe6; color: #5b3449; }
+.puppet-show #spots { touch-action: none; }
+.puppet-show [aria-pressed=true][data-puppet] { outline: 3px solid #b27532; }

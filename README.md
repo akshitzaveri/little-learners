@@ -8,6 +8,14 @@ Interactive 3D learning games for a 6-year-old. They are built to run on an old 
 | 🌍 Sun, Moon & Earth | `sun-moon-earth/` | Day and night (Earth spins), a year (orbit around the Sun), the Moon's monthly trip, and why the Moon changes shape (new moon to full moon) |
 | ☀️ Shadow Detective | `shadow-detective/` | Predict a shadow, see how sunlight changes it during the day, and use a shadow to find the Sun |
 | 🍓 Teddy Bear Picnic | `teddy-bear-picnic/` | Split seven strawberries in different ways and share eight equally among four bears |
+| 🧸 Teddy Seesaw | `teddy-seesaw/` | Count bears and move them along a seesaw to make it balance |
+| 🎃 Teddy’s Pumpkin Patch | `pumpkin-patch/` | Grow and measure a vine, carry pollen, finish a pattern and make a picture book |
+| 📏 When I Was Small | `when-i-was-small/` | Mark one child’s height over time and explore cell division |
+| 🌳 The Family Tree Detective | `family-tree-detective/` | Trace common ancestry, explore generations and follow footprints |
+| 🌸 Teddy’s Rangoli | `teddy-rangoli/` | Invent a repeating border, find a copying error and repair it |
+| 💧 Teddy’s Water Play | `teddy-water-play/` | Compare scoops of two sizes in one jug |
+| 🍓 The Missing Strawberry | `missing-strawberry/` | Find clues, sequence pictures and retell the picnic mystery |
+| 🎭 Jisha’s Puppet Show | `puppet-show/` | Cast, move and caption three scenes, then replay the show |
 
 ## How it's put together
 - The whole site is plain static files. Each game lives in its own folder, and `index.html` at the root is the menu.
@@ -17,7 +25,7 @@ Interactive 3D learning games for a 6-year-old. They are built to run on an old 
 ## Narration (per game)
 - All the words are in `<game>/text.js` (`en`).
 - To record them, run `pip install edge-tts`, then `python3 <game>/make-voice.py`. It uses Microsoft's free neural voices and saves the clips in `<game>/voice/`.
-- For Shadow Detective and Teddy Bear Picnic, run `python3 sun-moon-earth/make-voice.py --game <folder>`.
+- For Shadow Detective, Teddy Bear Picnic and Teddy Seesaw, run `python3 sun-moon-earth/make-voice.py --game <folder>`.
 
 ## Adding a game
 1. Copy the most similar game folder as a starting point. In `sun-moon-earth/`, children can explore first, follow short English prompts and hear an explanation after each action. See [the design principles](DESIGN.md).

@@ -1,5 +1,5 @@
 // Plays every game the way an impatient 6-year-old would and checks the narration.
-// Run:  cd tests && npm install && node audio.cjs      (ONLY=sun|teddy|shadow|house, V=1 for the full log)
+// Run:  cd tests && npm install && node audio.cjs      (ONLY=seesaw|sun|teddy|shadow|house, V=1 for the full log)
 const {run,report}=require('./harness.cjs');
 const waitFor=async(p,fn,arg,ms=40000)=>p.waitForFunction(fn,{timeout:ms,polling:100},arg);
 (async()=>{
@@ -46,6 +46,19 @@ const waitFor=async(p,fn,arg,ms=40000)=>p.waitForFunction(fn,{timeout:ms,polling
  failed|=report('Teddy Bear Picnic',r,{must:[t.narration.ready,t.ui.finaleTitle+' '+t.ui.finaleText],
    instructions:[t.stages[0].title+' '+t.stages[0].text,t.stages[1].title+' '+t.stages[1].text]});
  }
+ if(!only||only==='seesaw'){
+   const r=await run('teddy-seesaw',async(p)=>{
+     await p.tap('#startEn');
+     for(const moves of [[2,2,3],[3,3],[2,3]]){
+       for(const i of moves) await p.tap('[data-seat="'+i+'"]');
+       await p.tap('[data-seat="3"]');
+       await p.waitForSelector('#next',{visible:true});await p.tap('#next');
+     }
+   });
+   const data=require('fs').readFileSync(require('path').join(__dirname,'../teddy-seesaw/text.js'),'utf8');
+   const t=JSON.parse(data.slice(data.indexOf('=')+1).trim().replace(/;$/,'')).en;
+   failed|=report('Teddy Seesaw',r,{must:[t.narration.pair,t.narration.three,t.ui.finaleTitle+' '+t.ui.finaleText],instructions:[t.narration.place,t.narration.lift]});
+ }
  // ---------------- Shadow Detective ----------------
  if(!only||only==='shadow'){
  const r=await run('shadow-detective',async(p,{sleep,mark})=>{
@@ -76,6 +89,21 @@ const waitFor=async(p,fn,arg,ms=40000)=>p.waitForFunction(fn,{timeout:ms,polling
  const T=require('fs').readFileSync(require('path').join(__dirname,'..','house-builder/text.js'),'utf8');const t=JSON.parse(T.slice(T.indexOf('=')+1).trim().replace(/;$/,'')).en;
  failed|=report('Build a House',r,{must:t.stages.filter(s=>s.done).map(s=>t.ui.great+' '+s.done).concat([t.ui.finaleTitle+' '+t.ui.finaleText]),
    instructions:t.stages.map(s=>s.title+(/[.!?]$/.test(s.title)?' ':'. ')+s.text)});
+ }
+ for(const game of ['pumpkin-patch','when-i-was-small','family-tree-detective']){
+   if(only && only!==game && only!=='growth')continue;
+   const r=await run(game,p=>require('./growth-games.cjs')(p,game));
+   const raw=require('fs').readFileSync(require('path').join(__dirname,'..',game,'text.js'),'utf8');
+   const t=JSON.parse(raw.slice(raw.indexOf('=')+1).trim().replace(/;$/,'')).en;
+   failed|=report(game,r,{must:Object.values(t.narration).concat(t.ui.finaleTitle+' '+t.ui.finaleText)});
+ }
+ const picnic=require('./picnic-games.cjs');
+ for(const game of picnic.games){
+   if(only && only!==game && only!=='picnic-games')continue;
+   const r=await run(game,p=>picnic.play(p,game));
+   const raw=require('fs').readFileSync(require('path').join(__dirname,'..',game,'text.js'),'utf8');
+   const t=JSON.parse(raw.slice(raw.indexOf('=')+1).trim().replace(/;$/,'')).en;
+   failed|=report(game,r,{must:Object.values(t.narration).concat(t.ui.finaleTitle+' '+t.ui.finaleText)});
  }
  process.exitCode=failed?1:0;
 })().catch(e=>{console.error(e);process.exit(1)});

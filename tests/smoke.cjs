@@ -1,4 +1,4 @@
-// Smoke test: plays all four games to the end in English, then again offline from the service worker.
+// Smoke test: plays the games offline in English from the service worker cache.
 // Run: cd tests && node smoke.cjs   (muted; see DESIGN.md)
 const fs=require('fs'), path=require('path'), http=require('http'), assert=require('assert/strict');
 const puppeteer=require('puppeteer-core');
@@ -7,7 +7,7 @@ const ROOT=path.join(__dirname,'..');
 const server=http.createServer((req,res)=>{
  let file=new URL(req.url,'http://localhost').pathname.slice(1);
  if(file.endsWith('/')||!file) file+='index.html';
- fs.readFile(path.join(ROOT,file),(err,data)=>{res.writeHead(err?404:200,{'Content-Type':({'.js':'text/javascript','.html':'text/html','.mp3':'audio/mpeg','.png':'image/png'})[path.extname(file)]||'text/plain'});res.end(err?'':data);});
+ fs.readFile(path.join(ROOT,file),(err,data)=>{res.writeHead(err?404:200,{'Content-Type':({'.js':'text/javascript','.html':'text/html','.mp3':'audio/mpeg','.png':'image/png','.css':'text/css'})[path.extname(file)]||'text/plain'});res.end(err?'':data);});
 });
 (async()=>{
  await new Promise(r=>server.listen(0,r));const url='http://localhost:'+server.address().port+'/';
@@ -28,6 +28,22 @@ const server=http.createServer((req,res)=>{
  await p.tap('[data-mode="A"]');await p.tap('.obj[data-id="rball"]');
  await p.waitForFunction(()=>window.__lab.state().stars===1);
  await p.setOfflineMode(true);await p.reload();assert.equal(await p.$$eval('[data-mode]',b=>b.length),3);
+ async function playGrowthGames(){
+   for(const name of ['pumpkin-patch','when-i-was-small','family-tree-detective']){
+     await p.goto(url+name+'/');await require('./growth-games.cjs')(p,name);
+     assert.ok(await p.evaluate(()=>played>0),'Offline voice in '+name);
+   }
+ }
+ async function playPicnicGames(){
+   const picnic=require('./picnic-games.cjs');
+   for(const game of picnic.games){await p.goto(url+game+'/');await picnic.play(p,game,true);}
+ }
+ if(process.env.ONLY==='picnic-games'){
+   await playPicnicGames();assert.deepEqual(errs,[]);console.log('Four new games passed offline.');return;
+ }
+ if(process.env.ONLY==='growth'){
+   await playGrowthGames();assert.deepEqual(errs,[]);console.log('Three growth games completed offline.');return;
+ }
  for(const lang of ['en']){
    await p.goto(url+'sun-moon-earth/');
    await p.evaluate(()=>{window.coords={};THREE.Mesh.prototype.onBeforeRender=function(r,s,c){
@@ -76,8 +92,20 @@ const server=http.createServer((req,res)=>{
    await p.goto(url+name+'/');assert.equal(await p.$('#startGu, #language'),null);
    await p.tap('#startEn');assert.equal(await p.evaluate(()=>document.documentElement.lang),'en');
  };
- await p.goto(url);assert.equal(await p.$$eval('.game', es=>es.length),4);
+ await p.goto(url);assert.equal(await p.$$eval('.game', es=>es.length),12);
  assert.equal(await p.evaluate(()=>/[\u0a80-\u0aff]/.test(document.body.textContent)),false);
+ await game('teddy-seesaw');
+ const seat=i=>p.tap('[data-seat="'+i+'"]');
+ for(const moves of [[3],[3,3],[2,3]]){
+   for(const i of moves)await seat(i);
+   assert.equal(await p.$eval('#beam',e=>e.style.transform),'rotate(0deg)');
+   await tapWhenShown('#next');
+ }
+ await seat(0);await seat(3);
+ assert.equal(await p.$eval('#prompt',e=>e.textContent),'They balance!');
+ await p.tap('#lift');await seat(0);
+ assert.equal(await p.$eval('#pool',e=>e.textContent),'5 to sit');
+ await tapWhenShown('#again');
  await game('teddy-bear-picnic');
  const give=i=>p.tap('[data-plate="'+i+'"]');
  for(let j=0;j<7;j++)await give(0);
@@ -100,7 +128,9 @@ const server=http.createServer((req,res)=>{
  }
  await tapWhenShown('#finishBtn');
  assert.equal(await p.$eval('#cardTitle',e=>e.textContent),'You built a house!');
- console.log('All four games completed offline in English.');
+ await playGrowthGames();
+ await playPicnicGames();
+ console.log('All twelve games completed offline in English.');
  assert.deepEqual(errs,[]);
  }finally{await browser.close();server.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;server.close();});
