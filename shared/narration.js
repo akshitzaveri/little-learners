@@ -132,7 +132,13 @@
       play(0);
     }
 
+    // Fetch and decode clips ahead of time so a line starts the moment it is asked for.
+    function preload(lines) {
+      if (!lines || !wake()) return;
+      (Array.isArray(lines) ? lines : [lines]).forEach(function (line) { load(lineKey(line)); });
+    }
+
     window.addEventListener('pagehide', stop);
-    return { wake: wake, speak: speak, stop: stop, whenQuiet: whenQuiet };
+    return { wake: wake, speak: speak, stop: stop, whenQuiet: whenQuiet, preload: preload };
   };
 }());

@@ -1,0 +1,150 @@
+/* Shared page furniture for the canvas "toy" games (see shared/toy.js).
+   iOS 12 Safari: no flex gap, no inset, no clamp()/min()/max(), -webkit- prefixes kept. */
+html, body {
+  margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+  background: #0b1030;
+  font-family: -apple-system, "Avenir Next", "Helvetica Neue", Arial, sans-serif;
+  -webkit-user-select: none; user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: rgba(0,0,0,0);
+  touch-action: manipulation;
+}
+#c { position: fixed; left: 0; top: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+button {
+  font-family: inherit; border: none; cursor: pointer; outline: none;
+  -webkit-appearance: none; touch-action: manipulation;
+}
+
+/* progress stars */
+#top {
+  position: fixed; top: 0; left: 0; right: 0;
+  padding: 10px 12px; padding-top: calc(10px + env(safe-area-inset-top));
+  display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center;
+  -webkit-justify-content: center; justify-content: center;
+  pointer-events: none;
+}
+#progress { display: -webkit-flex; display: flex; background: rgba(255,255,255,0.85);
+  border-radius: 30px; padding: 5px 8px; box-shadow: 0 3px 10px rgba(0,0,0,0.12); }
+.dot { width: 38px; height: 38px; border-radius: 50%; margin: 0 3px; font-size: 21px; line-height: 38px;
+  text-align: center; background: #e9eef3; opacity: 0.4; -webkit-transition: all .3s; transition: all .3s; }
+.dot.now { background: #ffe066; opacity: 0.8; -webkit-transform: scale(1.12); transform: scale(1.12); }
+.dot.done { background: #b9f0c2; opacity: 1; }
+#homeBtn { position: fixed; top: calc(10px + env(safe-area-inset-top)); left: 12px; width: 48px; height: 48px;
+  border-radius: 50%; background: rgba(255,255,255,0.9); font-size: 24px; line-height: 48px; text-align: center;
+  text-decoration: none; box-shadow: 0 3px 10px rgba(0,0,0,0.12); }
+#soundBtn { position: fixed; top: calc(10px + env(safe-area-inset-top)); right: 12px; width: 48px; height: 48px;
+  border-radius: 50%; background: rgba(255,255,255,0.9); font-size: 24px; padding: 0;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.12); }
+
+/* sentence card */
+#card {
+  position: fixed; left: 16px; bottom: calc(16px + env(safe-area-inset-bottom));
+  width: 560px; max-width: calc(100% - 32px - 190px);
+  background: #fff; border-radius: 22px; padding: 14px 16px 14px 20px;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.18);
+  display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center;
+  box-sizing: border-box;
+  -webkit-transition: box-shadow .15s, background-color .3s; transition: box-shadow .15s, background-color .3s;
+}
+#card.nudge { box-shadow: 0 0 0 6px #ffd461; -webkit-animation: toyShake .4s; animation: toyShake .4s; }
+#card.reward { background: #f0fff3; }
+#cardBody { -webkit-flex: 1; flex: 1; min-width: 0; }
+#clue { color: #273952; font-size: 36px; font-weight: 800; line-height: 1.25; letter-spacing: 0.3px; }
+#clue span { display: inline-block; border-radius: 6px; padding: 0 2px; }
+#clue span.reading { background: #ffe17d; }
+#cardText { color: #2b4a3a; font-size: 23px; font-weight: 700; line-height: 1.3; }
+#speakBtn { width: 58px; height: 58px; border-radius: 50%; background: #e7f1ff; font-size: 27px; padding: 0;
+  margin-left: 10px; -webkit-flex-shrink: 0; flex-shrink: 0; -webkit-transition: box-shadow .2s; transition: box-shadow .2s; }
+#speakBtn.ready { background: #ffe17d; box-shadow: 0 0 0 5px #ffb63b; -webkit-animation: toyPulse 1s infinite; animation: toyPulse 1s infinite; }
+
+/* big action button */
+.bigBtn {
+  position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom));
+  min-width: 150px; height: 84px; padding: 0 22px; border-radius: 42px;
+  font-size: 28px; font-weight: 800; color: #fff;
+  background: #2ecc71; box-shadow: 0 6px 0 #1e9e55, 0 10px 20px rgba(0,0,0,0.2);
+  display: none;
+}
+.bigBtn:active { -webkit-transform: translateY(4px); transform: translateY(4px); box-shadow: 0 2px 0 #1e9e55; }
+.bigBtn.show { display: block; -webkit-animation: toyBounce 1.2s infinite; animation: toyBounce 1.2s infinite; }
+
+#guideHand { position: fixed; left: 0; top: 0; display: none; pointer-events: none; font-size: 50px; line-height: 1;
+  -webkit-transform: translate(-50%, 0); transform: translate(-50%, 0); }
+
+/* ending card */
+#finale {
+  position: fixed; left: 0; top: 0; right: 0; bottom: 0; display: none;
+  background: rgba(10, 14, 40, 0.5); padding: 20px; box-sizing: border-box;
+  -webkit-align-items: center; align-items: center; -webkit-justify-content: center; justify-content: center;
+}
+#finale.show { display: -webkit-flex; display: flex; }
+#finaleCard { background: #fff; border-radius: 28px; padding: 22px 30px 26px; text-align: center; max-width: 540px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.3); -webkit-animation: toyPop .4s; animation: toyPop .4s; }
+#finaleEmoji { font-size: 64px; line-height: 1.1; }
+#finaleTitle { font-size: 40px; font-weight: 800; color: #273952; margin: 4px 0; }
+#finaleText { font-size: 25px; font-weight: 700; color: #3d4b63; margin-bottom: 8px; }
+#finaleBtns { min-height: 86px; }
+.endBtn { font-size: 26px; font-weight: 800; color: #fff; padding: 16px 28px; margin: 12px 8px 0; border-radius: 40px;
+  background: #3a86ff; box-shadow: 0 6px 0 #2763c4, 0 10px 20px rgba(0,0,0,0.2); display: none; }
+.endBtn.show { display: inline-block; }
+#playBtn { background: #2ecc71; box-shadow: 0 6px 0 #1e9e55, 0 10px 20px rgba(0,0,0,0.2); }
+.endBtn:active { -webkit-transform: translateY(4px); transform: translateY(4px); }
+
+/* start screen */
+#start {
+  position: fixed; left: 0; top: 0; right: 0; bottom: 0;
+  background: rgba(20, 24, 60, 0.94);
+  display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column;
+  -webkit-align-items: center; align-items: center; -webkit-justify-content: center; justify-content: center;
+  text-align: center; color: #fff; padding: 20px; box-sizing: border-box;
+}
+#start.gone { display: none; }
+#start h1 { font-size: 54px; margin: 0 0 22px; text-shadow: 0 4px 0 rgba(0,0,0,0.15); }
+#start .big { font-size: 110px; line-height: 1.1; }
+#startEn { font-size: 34px; font-weight: 800; color: #fff; padding: 18px 46px; border-radius: 50px;
+  background: #3a86ff; box-shadow: 0 7px 0 #2763c4, 0 12px 24px rgba(0,0,0,0.2); }
+#startEn:active { -webkit-transform: translateY(4px); transform: translateY(4px); }
+
+@-webkit-keyframes toyBounce { 0%,100% { -webkit-transform: translateY(0); } 50% { -webkit-transform: translateY(-8px); } }
+@keyframes toyBounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@-webkit-keyframes toyPulse { 0%,100% { -webkit-transform: scale(1); } 50% { -webkit-transform: scale(1.12); } }
+@keyframes toyPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+@-webkit-keyframes toyShake { 0%,100% { -webkit-transform: translateX(0); } 25% { -webkit-transform: translateX(-7px); } 75% { -webkit-transform: translateX(7px); } }
+@keyframes toyShake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-7px); } 75% { transform: translateX(7px); } }
+@-webkit-keyframes toyPop { 0% { -webkit-transform: scale(0.6); opacity: 0; } 100% { -webkit-transform: scale(1); opacity: 1; } }
+@keyframes toyPop { 0% { transform: scale(0.6); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+
+/* narrow phones held upright: the card sits above the Next button */
+@media (max-width: 700px) {
+  #card { max-width: calc(100% - 32px); bottom: calc(104px + env(safe-area-inset-bottom)); padding: 10px 12px 10px 16px; }
+  .bigBtn { height: 72px; font-size: 24px; min-width: 130px; }
+  #clue { font-size: 26px; }
+  #cardText { font-size: 18px; }
+  #speakBtn { width: 48px; height: 48px; font-size: 22px; }
+  .dot { width: 30px; height: 30px; line-height: 30px; font-size: 16px; margin: 0 2px; }
+  #start h1 { font-size: 38px; }
+  #start .big { font-size: 80px; }
+  #finaleTitle { font-size: 30px; }
+  #finaleText { font-size: 20px; }
+}
+/* short screens (phones on their side): everything a little smaller, card beside the Next button */
+@media (max-height: 460px) {
+  #card { bottom: calc(8px + env(safe-area-inset-bottom)); left: 8px; max-width: calc(100% - 16px - 140px); padding: 6px 8px 6px 14px; border-radius: 16px; }
+  .bigBtn { right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); height: 56px; min-width: 110px; font-size: 22px; padding: 0 14px; }
+  #clue { font-size: 22px; }
+  #cardText { font-size: 15px; }
+  #speakBtn { width: 42px; height: 42px; font-size: 20px; }
+  #top { padding-top: calc(4px + env(safe-area-inset-top)); }
+  .dot { width: 26px; height: 26px; line-height: 26px; font-size: 14px; margin: 0 2px; }
+  #homeBtn, #soundBtn { top: calc(4px + env(safe-area-inset-top)); width: 40px; height: 40px; line-height: 40px; font-size: 20px; }
+  #start h1 { font-size: 30px; margin-bottom: 10px; }
+  #start .big { font-size: 56px; }
+  #startEn { font-size: 24px; padding: 12px 34px; }
+  #finaleCard { padding: 10px 20px 14px; }
+  #finaleEmoji { font-size: 34px; }
+  #finaleTitle { font-size: 24px; }
+  #finaleText { font-size: 17px; margin-bottom: 0; }
+  #finaleBtns { min-height: 62px; }
+  .endBtn { font-size: 19px; padding: 10px 18px; margin-top: 8px; }
+  #guideHand { font-size: 36px; }
+}

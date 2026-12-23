@@ -38,6 +38,16 @@ const server=http.createServer((req,res)=>{
    const picnic=require('./picnic-games.cjs');
    for(const game of picnic.games){await p.goto(url+game+'/');await picnic.play(p,game,true);}
  }
+ async function playToyGames(){
+   const toy=require('./toy-games.cjs');
+   for(const game of toy.games){
+     await p.goto(url+game+'/');await toy.play(p,game);
+     assert.ok(await p.evaluate(()=>played>0),'Offline voice in '+game);
+   }
+ }
+ if(process.env.ONLY==='toy'){
+   await playToyGames();assert.deepEqual(errs,[]);console.log('Toolkit games completed offline.');return;
+ }
  if(process.env.ONLY==='picnic-games'){
    await playPicnicGames();assert.deepEqual(errs,[]);console.log('Four new games passed offline.');return;
  }
@@ -92,7 +102,7 @@ const server=http.createServer((req,res)=>{
    await p.goto(url+name+'/');assert.equal(await p.$('#startGu, #language'),null);
    await p.tap('#startEn');assert.equal(await p.evaluate(()=>document.documentElement.lang),'en');
  };
- await p.goto(url);assert.equal(await p.$$eval('.game', es=>es.length),12);
+ await p.goto(url);assert.equal(await p.$$eval('.game', es=>es.length),17);
  assert.equal(await p.evaluate(()=>/[\u0a80-\u0aff]/.test(document.body.textContent)),false);
  await game('teddy-seesaw');
  const seat=i=>p.tap('[data-seat="'+i+'"]');
@@ -130,7 +140,8 @@ const server=http.createServer((req,res)=>{
  assert.equal(await p.$eval('#cardTitle',e=>e.textContent),'You built a house!');
  await playGrowthGames();
  await playPicnicGames();
- console.log('All twelve games completed offline in English.');
+ await playToyGames();
+ console.log('All seventeen games completed offline in English.');
  assert.deepEqual(errs,[]);
  }finally{await browser.close();server.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;server.close();});

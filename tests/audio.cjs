@@ -105,5 +105,17 @@ const waitFor=async(p,fn,arg,ms=40000)=>p.waitForFunction(fn,{timeout:ms,polling
    const t=JSON.parse(raw.slice(raw.indexOf('=')+1).trim().replace(/;$/,'')).en;
    failed|=report(game,r,{must:Object.values(t.narration).concat(t.ui.finaleTitle+' '+t.ui.finaleText)});
  }
+ // ---------------- games built on shared/toy.js (ONLY=toy for all of them) ----------------
+ const toy=require('./toy-games.cjs');
+ for(const game of toy.games){
+   if(only && only!==game && only!=='toy')continue;
+   const r=await run(game,p=>toy.play(p,game));
+   const raw=require('fs').readFileSync(require('path').join(__dirname,'..',game,'text.js'),'utf8');
+   const t=JSON.parse(raw.slice(raw.indexOf('=')+1).trim().replace(/;$/,'')).en;
+   // "optional" lines are only heard in free play, on mistakes, or as replaceable chatter
+   const optional=t.optional||[];
+   const must=Object.keys(t.narration).filter(k=>!optional.includes(k)).map(k=>t.narration[k]).concat(t.ui.finaleTitle+' '+t.ui.finaleText);
+   failed|=report(game,r,{must,isInstruction:x=>/^\w+$/.test(x)});
+ }
  process.exitCode=failed?1:0;
 })().catch(e=>{console.error(e);process.exit(1)});

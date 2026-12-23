@@ -17,7 +17,7 @@ Children can start exploring as soon as they see something they want to touch.
 `design-lab/` is a prototype of the interaction patterns (A: read & find, B: read-OK-do, C: play first). It is not linked from the hub menu. Planned direction: C then A, with the B-style OK card only for longer instructions.
 
 ## Audio test criteria
-Run before every push that touches a game: `cd tests && npm install && node audio.cjs`. The test browser is muted. Add `ONLY=sun|teddy|shadow|house|seesaw|growth|picnic-games` to test one game, and `V=1` to print every clip. Then run `node smoke.cjs`: it plays all twelve games to the end with real taps, checks the help button and hand, and checks the site works offline.
+Run before every push that touches a game: `cd tests && npm install && node audio.cjs`. The test browser is muted. Add `ONLY=sun|teddy|shadow|house|seesaw|growth|picnic-games|toy` (or a toolkit game's folder name) to test one game, and `V=1` to print every clip. Then run `node smoke.cjs`: it plays all seventeen games to the end with real taps, checks the help button and hand, and checks the site works offline.
 
 The test plays each game the way an impatient 6-year-old would. It taps the target the moment it appears, touches other things while the voice is explaining, and presses Next as soon as it shows. It logs every voice clip that starts, gets cut short, or falls back to the device's robot voice. Each game must pass all six checks:
 
@@ -30,4 +30,7 @@ The test plays each game the way an impatient 6-year-old would. It taps the targ
 
 These checks run in Chrome on a Mac. After a change to how sound works, also play one game through on the iOS 12 iPad.
 
-When you add a game, add an impatient-child run for it to `tests/audio.cjs`, and list its success lines under `must`.
+When you add a game, add an impatient-child run for it to `tests/audio.cjs`, and list its success lines under `must`. A game built on `shared/toy.js` only needs its folder name added to `tests/toy-games.cjs`: the generic driver plays it through the same hint the 👆 hand uses, and every narration line not listed under `optional` in its `text.js` is a `must` line.
+
+## Science games
+For the atom, quantum, space and first-life games, keep every line true at a simplified level: say "maybe" and "nobody knows yet" where that is the honest answer, and avoid pictures that plant a wrong idea (electrons as planets, the Big Bang as an explosion into empty space, evolution as a ladder ending in humans, entangled twins sending each other messages).

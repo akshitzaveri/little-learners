@@ -16,6 +16,11 @@ Interactive 3D learning games for a 6-year-old. They are built to run on an old 
 | 💧 Teddy’s Water Play | `teddy-water-play/` | Compare scoops of two sizes in one jug |
 | 🍓 The Missing Strawberry | `missing-strawberry/` | Find clues, sequence pictures and retell the picnic mystery |
 | 🎭 Jisha’s Puppet Show | `puppet-show/` | Cast, move and caption three scenes, then replay the show |
+| 🌟 Star Dust | `star-dust/` | Space stretches, gravity lights a star, stars squeeze small atoms into bigger ones (1+1=2, up to 6 and 8), dust gathers into Earth |
+| 🌊 First Tiny Life | `first-life/` | Chains and pockets in the early sea, cells doubling 1-2-4-8-16, which family grows best in which home, and the branching tree of life |
+| ⚛️ Atom Builder | `atom-builder/` | Protons, neutrons and electrons: build hydrogen, helium, carbon and oxygen by counting |
+| 📸 Electron Peekaboo | `electron-peekaboo/` | Quantum surprises: where an electron turns up, the cloud of dots, and stripes through two doors that vanish when watched |
+| ✨ Magic Twins | `magic-twins/` | Entanglement: linked twins match when the dials agree; turning a dial changes how often, tallied out of ten |
 
 ## How it's put together
 - The whole site is plain static files. Each game lives in its own folder, and `index.html` at the root is the menu.
@@ -25,10 +30,10 @@ Interactive 3D learning games for a 6-year-old. They are built to run on an old 
 ## Narration (per game)
 - All the words are in `<game>/text.js` (`en`).
 - To record them, run `pip install edge-tts`, then `python3 <game>/make-voice.py`. It uses Microsoft's free neural voices and saves the clips in `<game>/voice/`.
-- For Shadow Detective, Teddy Bear Picnic and Teddy Seesaw, run `python3 sun-moon-earth/make-voice.py --game <folder>`.
+- For every other game, run `python3 sun-moon-earth/make-voice.py --game <folder>`. On this Mac, edge-tts lives in a private environment: use `~/.venvs/little-learners/bin/python` instead of `python3`.
 
 ## Adding a game
-1. Copy the most similar game folder as a starting point. In `sun-moon-earth/`, children can explore first, follow short English prompts and hear an explanation after each action. See [the design principles](DESIGN.md).
+1. Copy the most similar game folder as a starting point. The newest games (`atom-builder/` and the four after it) are full-screen canvas toys built on `shared/toy.js`, which provides the sentence card, 🔊 word-by-word reading, the 👆 hand, explanations that never get cut off, stars and the test hook; `atom-builder/` is the reference. In `sun-moon-earth/`, children can explore first, follow short English prompts and hear an explanation after each action. See [the design principles](DESIGN.md).
 2. Add a card for it in the root `index.html`.
 3. Run `python3 build-sw.py`, then upload.
 
