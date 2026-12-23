@@ -2,16 +2,12 @@ window.GAME_TEXT = {
   "en": {
     "voice": "en-US-AvaNeural",
     "ui": {
-      "title": "Electron Peekaboo",
+      "title": "Peekaboo Dot",
       "next": "Next ▶",
       "again": "Play again",
       "play": "Just play",
       "finaleTitle": "Peekaboo!",
-      "finaleText": "Tiny things are full of surprises.",
-      "near": "Near",
-      "far": "Far",
-      "piles": "Two piles",
-      "stripes": "Stripes"
+      "finaleText": "Tiny things are full of surprises."
     },
     "labels": {},
     "stages": [
@@ -22,22 +18,19 @@ window.GAME_TEXT = {
       },
       {
         "prompts": [
-          "Where will more dots go?",
-          "Peek ten times."
+          "Tap again and again."
         ]
       },
       {
         "prompts": [
-          "Hold the camera."
+          "Throw five berries.",
+          "Now throw tiny dots."
         ]
       },
       {
         "prompts": [
-          "Throw ten berries.",
-          "What will electrons make?",
-          "Hold to fire electrons.",
           "Tap the eye.",
-          "Fire again."
+          "Throw tiny dots again."
         ]
       },
       {
@@ -48,18 +41,15 @@ window.GAME_TEXT = {
       }
     ],
     "narration": {
-      "never": "You never know where it will turn up.",
-      "near": "It turns up near the middle most often.",
-      "cloud": "The dots make a cloud. That is where the electron likes to be.",
+      "hello": "Peekaboo! There is the tiny dot.",
+      "never": "You never know where it will pop up.",
+      "middle": "Look where it popped up. It likes the middle best.",
       "piles": "Berries make two piles.",
-      "wave": "Tiny things go like a wave. The wave makes stripes.",
-      "watch": "When we watch the doors, the stripes go away.",
-      "guessed": "You guessed it!",
-      "surprise": "What a surprise!"
+      "stripes": "Surprise! Tiny dots make stripes.",
+      "watch": "When we watch, the stripes go away. Tiny dots are shy."
     },
     "optional": [
-      "guessed",
-      "surprise"
+      "hello"
     ]
   }
 };

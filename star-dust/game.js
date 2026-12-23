@@ -1,10 +1,12 @@
-/* Star Dust: from the beginning of the universe to Earth, as five toys.
- *   0 stretch  she stretches space: it grows roomy and cools
- *   1 gas      she sweeps hydrogen together until gravity takes over and a star lights up
- *   2 kitchen  inside the star she squashes small atoms into bigger ones (1+1=2, 2+2+2=6, 6+2=8)
- *   3 old      she taps the old red star until it blows its atoms out into space
+/* Star Dust: from the beginning of space to Earth, as five toys. Every word she sees or hears is a
+ * plain one (tiny balls, balloon gas, pencil stuff, dust); see text.js.
+ *   0 stretch  she stretches space: everything in it spreads apart
+ *   1 gas      she sweeps ten bits of gas together and a star lights up
+ *   2 kitchen  inside the star she squashes small numbered balls into bigger ones: a 2, then any way
+ *              to a 6, then any way to an 8. A sum that is too big just bounces apart again.
+ *   3 old      she taps the old red star until it blows its dust out into space
  *   4 disc     she sweeps dust round the young Sun into a rock that becomes Earth, then makes it rain
- * "Just play" is the star kitchen as a sandbox: fuse anything up to 10 and fill the shelf.
+ * "Just play" is the star kitchen as a sandbox: squash anything up to 10 and fill the shelf.
  * Built on shared/toy.js (read its header first). All words are in text.js.
  *
  * Each toy has its own state object (S, G, K, O, D) and one function that moves and draws it, so two
@@ -17,13 +19,13 @@
   var toy = window.createToy({ title: UI.title, emoji: '🌟', stars: 5, sky: '#060718', portrait: true });
 
   var RED = '#ef4a3c', CYAN = '#35dcff';
-  // one colour for each proton number, 1 (hydrogen) is the red proton from Atom Builder
+  // one colour for each number; 1 is the red ball from Tiny Builder
   var COLORS = [null, RED, '#ffae2b', '#ff7ab8', '#35c878', '#9ad13a', '#6f7fa6', '#b07cff', '#3fa9ff', '#35cfc0', '#ff5fd0'];
   var HEAT = ['#ffffff', '#fff0a8', '#ffb24a', '#e0452a', '#7a1a2e'];
-  var NEED = 20;
-  var GOALS = [2, 6, 8], GOAL_LINES = ['helium', 'carbon', 'kitchen'];
+  var NEED = 10;                     // bits of gas to light the star, and grains of dust to start Earth
+  var GOALS = [2, 6, 8], GOAL_LINES = ['two', 'six', 'squash'];
   var FREE_PROMPT = PROMPTS[5].prompts[0];
-  var STEP = 20;                     // one ruler step, and one grid square before any stretching
+  var STEP = 20;                     // one grid square before any stretching
 
   // ---------- state ----------
   var L = {};                        // layout, filled in by layout()
@@ -46,16 +48,15 @@
     L.top = s.y; L.bot = s.y + s.h; L.h = s.h;
     L.cx = W / 2; L.cy = s.y + s.h / 2;
     u = L.u = Math.min(1, s.h / 560);                 // everything a little smaller on short screens
-    if (toy.portrait) L.clouds = [{ x: 170, y: L.top + 150, R: 76 }, { x: 440, y: L.cy + 80, R: 145 }];
-    else L.clouds = [{ x: 190, y: L.cy - 40 * u, R: 76 * u }, { x: 640, y: L.cy - 46 * u, R: 140 * u }];
+    L.clouds = [{ x: L.cx, y: L.cy - 34 * u, R: (toy.portrait ? 145 : 140) * u }];     // where the star will light
     // star kitchen: a tray of three goals, or a shelf of ten in free play
     L.tray = [];
     for (i = 0; i < 3; i++) L.tray.push({ x: L.cx - 282 + i * 188, y: L.top + 2, w: 176, h: 86 });
     cols = toy.portrait ? 5 : 10; rows = 10 / cols; w = Math.min(98, (W - 24) / cols);
     if (toy.portrait) w = 146;
     L.shelf = [];
-    for (i = 0; i < 10; i++) L.shelf.push({ x: L.cx - cols * w / 2 + (i % cols) * w, y: L.top + 2 + Math.floor(i / cols) * 84, w: w - 6, h: 78 });
-    L.kTop = L.top + 96; L.kTopFree = L.top + rows * 84 + 8;
+    for (i = 0; i < 10; i++) L.shelf.push({ x: L.cx - cols * w / 2 + (i % cols) * w, y: L.top + 2 + Math.floor(i / cols) * 68, w: w - 6, h: 62 });
+    L.kTop = L.top + 96; L.kTopFree = L.top + rows * 68 + 8;
     L.broom = { x: W - 62, y: L.bot - 52 };
     // old star
     L.starR = Math.min(W * 0.2, s.h * 0.2);
@@ -125,9 +126,8 @@
   function initStretch() {
     var i, a, r;
     S = { p: 0, a: 1, goal: 1, specks: [], drag: null, pulse: 0 };
-    // the two marked specks sit two squares apart; every speck keeps its place on the grid
-    S.specks.push({ u: -1, v: 0.5 }, { u: 1, v: 0.5 });
-    for (i = 0; i < 74; i++) {
+    // every speck keeps its place on the grid, so they spread apart as the squares grow
+    for (i = 0; i < 76; i++) {
       a = Math.random() * Math.PI * 2; r = Math.sqrt(Math.random()) * 7.6;
       S.specks.push({ u: Math.cos(a) * r, v: Math.sin(a) * r });
     }
@@ -146,9 +146,9 @@
   }
   function drawStretch(ctx, t, dt) {
     var cx = L.cx, cy = L.cy, i, d, half, x, y, sp, ga = ctx.globalAlpha, v = toy.view();
+    S.pulse = Math.max(0, S.pulse - dt * 3);
     if (stageDone) S.goal = Math.min(5, S.goal + dt * 0.035);
     S.a += (S.goal - S.a) * Math.min(1, dt * 4);
-    S.pulse = Math.max(0, S.pulse - dt * 3);
     var a = S.a, cell = STEP * a, R = 8.5 * cell, heat = clamp01((a - 1) / 3);
     // the glow: white-hot when squashed, orange, then dark as there is more room
     var hi = Math.min(3, Math.floor(heat * 4)), f = heat * 4 - hi, bright = 1 - 0.8 * heat;
@@ -184,34 +184,12 @@
       ctx.stroke();
     }
     // the specks: always the same size, only farther apart
-    for (i = 2; i < S.specks.length; i++) {
+    for (i = 0; i < S.specks.length; i++) {
       sp = S.specks[i];
       x = cx + sp.u * cell; y = cy + sp.v * cell;
       if (x < v.x - 8 || x > v.x + v.w + 8 || y < v.y - 8 || y > v.y + v.h + 8) continue;
-      toy.ball(ctx, x, y, 4.5, RED);
+      toy.ball(ctx, x, y, 5.5 * (1 + S.pulse * 0.35), RED);
     }
-    // the two marked specks and the ruler between them
-    var x0 = cx + S.specks[0].u * cell, x1 = cx + S.specks[1].u * cell, my = cy + S.specks[0].v * cell;
-    var gap = x1 - x0, n = Math.round(gap / STEP), ry = my + 22, k;
-    ctx.fillStyle = 'rgba(0,0,0,0.45)';
-    toy.rrect(ctx, x0 - 5, ry - 5, gap + 10, 22, 6); ctx.fill();
-    for (i = 0; i * STEP < gap - 0.5; i++) {
-      k = Math.min(STEP, gap - i * STEP);
-      ctx.fillStyle = i % 2 ? '#ffffff' : '#ffd84d';
-      ctx.fillRect(x0 + i * STEP, ry, k - 1.5, 12);
-    }
-    for (i = 0; i < 2; i++) {
-      x = i ? x1 : x0;
-      toy.glow(ctx, x, my, 22, '#ffd84d', 0.8);
-      toy.ball(ctx, x, my, 7, '#ffd84d');
-      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5;
-      ctx.beginPath(); ctx.arc(x, my, 11 + S.pulse * 3, 0, Math.PI * 2); ctx.stroke();
-    }
-    k = 1 + S.pulse * 0.15;
-    ctx.fillStyle = 'rgba(0,0,0,0.5)';
-    toy.rrect(ctx, cx - 112, ry + 26, 224, 54, 27); ctx.fill();
-    toy.text(ctx, String(n), cx - 72, ry + 54, 44 * k, '#ffd84d');
-    toy.text(ctx, UI.steps, cx + 26, ry + 54, 25, '#ffffff', { weight: '700' });
     ctx.globalAlpha = ga;
   }
 
@@ -220,25 +198,19 @@
   // =====================================================================================
   function initGas() {
     var i, sp, tries;
-    G = { clouds: [{ n: 0, sq: 0, lit: 0, pop: 0 }, { n: 0, sq: 0, lit: 0, pop: 0 }], specks: [], finger: null, star: -1,
-      flash: 0, spawn: 0 };
-    for (i = 0; i < 5; i++) {
-      G.specks.push({ x: L.clouds[0].x, y: L.clouds[0].y, vx: 0, vy: 0, c: 0, slot: i, held: false, ox: 0, oy: 0, pop: 0 });
-      G.clouds[0].n++;
-    }
+    G = { clouds: [{ n: 0, sq: 0, lit: 0, pop: 0 }], specks: [], finger: null, star: -1, flash: 0, spawn: 0 };
     for (i = 0; i < 30; i++) {
       tries = 0;
       do {
         sp = { x: 30 + Math.random() * (toy.W - 60), y: L.top + 24 + Math.random() * (L.h - 48) };
-      } while (++tries < 20 && (dist(sp.x, sp.y, L.clouds[0].x, L.clouds[0].y) < L.clouds[0].R + 30 ||
-        dist(sp.x, sp.y, L.clouds[1].x, L.clouds[1].y) < L.clouds[1].R + 30));
+      } while (++tries < 20 && dist(sp.x, sp.y, L.clouds[0].x, L.clouds[0].y) < L.clouds[0].R + 30);
       addSpeck(sp.x, sp.y, (Math.random() - 0.5) * 30, (Math.random() - 0.5) * 30);
     }
   }
   function addSpeck(x, y, vx, vy) {
     G.specks.push({ x: x, y: y, vx: vx, vy: vy, c: -1, slot: 0, held: false, ox: 0, oy: 0, pop: 0 });
   }
-  function reach(i) { return L.clouds[i].R + (i ? 30 + G.clouds[i].n * 7 : 10 + G.clouds[i].n); }      // how far the clump's gravity pulls
+  function reach(i) { return L.clouds[i].R + 30 + G.clouds[i].n * 12; }      // how far the clump pulls: farther as it grows
   function lightStar(i) {
     var cl = G.clouds[i], g = L.clouds[i];
     G.star = i;
@@ -262,14 +234,14 @@
   }
   // Point at the free speck with the most neighbours, so one sweep brings a handful.
   function gasHint() {
-    var i, j, sp, o, d, score, best = null, bs = -1e9, g = L.clouds[1];
+    var i, j, sp, o, d, score, best = null, bs = -1e9, g = L.clouds[0];
     if (locked()) return null;
     for (i = 0; i < G.specks.length; i++) {
       sp = G.specks[i];
       if (sp.c >= 0 || sp.held) continue;
       if (sp.x < 24 || sp.x > toy.W - 24 || sp.y < L.top + 10 || sp.y > L.bot - 10) continue;
       d = dist(sp.x, sp.y, g.x, g.y);
-      if (d < g.R * 0.8) continue;                       // gravity already has this one
+      if (d < g.R * 0.8) continue;                       // the clump already has this one
       score = -d / 400;
       for (j = 0; j < G.specks.length; j++) {
         o = G.specks[j];
@@ -301,7 +273,7 @@
       } else {
         sp.vx += (Math.random() - 0.5) * 70 * dt; sp.vy += (Math.random() - 0.5) * 70 * dt;
       }
-      for (c = 0; c < 2; c++) {
+      for (c = 0; c < L.clouds.length; c++) {
         g = L.clouds[c]; cl = G.clouds[c];
         if (stageDone || G.star >= 0) break;
         d = dist(sp.x, sp.y, g.x, g.y) || 1;
@@ -313,7 +285,7 @@
           break;
         }
         if (sp.held) continue;
-        pull = d < g.R ? 560 : d < reach(c) ? (c ? 50 + cl.n * 20 : 30 + cl.n * 4) : 0;
+        pull = d < g.R ? 560 : d < reach(c) ? 60 + cl.n * 30 : 0;
         sp.vx += (g.x - sp.x) / d * pull * dt; sp.vy += (g.y - sp.y) / d * pull * dt;
       }
       if (sp.c >= 0 || sp.held) continue;
@@ -330,18 +302,10 @@
     G.spawn -= dt;
     if (free < 14 && G.spawn <= 0 && G.star < 0) {
       G.spawn = 0.45;
-      // (from the big cloud's side, so the little clump does not grow by itself)
-      if (Math.random() < 0.6) addSpeck(sv.x + sv.w + 10, L.top + 20 + Math.random() * (L.h - 40), -90, 0);
-      else if (Math.random() < 0.5) addSpeck(toy.W * (0.5 + Math.random() * 0.45), sv.y - 10, 0, 90);
-      else addSpeck(toy.W * (0.5 + Math.random() * 0.45), sv.y + sv.h + 10, 0, -90);
+      if (Math.random() < 0.5) addSpeck(sv.x + sv.w + 10, L.top + 20 + Math.random() * (L.h - 40), -90, 0);
+      else addSpeck(sv.x - 10, L.top + 20 + Math.random() * (L.h - 40), 90, 0);
     }
     G.flash = Math.max(0, G.flash - dt * 1.6);
-  }
-  function plus(ctx, x, y, r) {
-    var w = r * 1.05, h = r * 0.3;
-    ctx.fillStyle = '#fff';
-    ctx.fillRect(x - w / 2, y - h / 2, w, h);
-    ctx.fillRect(x - h / 2, y - w / 2, h, w);
   }
   // ten-frames: two rows of five, as many frames as the number needs
   function tenFrames(ctx, x, y, n, need, color, cell) {
@@ -373,10 +337,10 @@
     toy.glow(ctx, toy.W * 0.78, L.top + L.h * 0.2, 400, '#7a4bd6', 0.2 + 0.03 * Math.sin(t * 0.7));
     toy.glow(ctx, toy.W * 0.25, L.bot - 60, 430, '#2b6cff', 0.17);
     toy.glow(ctx, toy.W * 0.55, L.cy + 90, 300, '#d64b9a', 0.1);
-    for (c = 0; c < 2; c++) {
+    for (c = 0; c < L.clouds.length; c++) {
       g = L.clouds[c]; cl = G.clouds[c];
       cl.pop = Math.max(0, cl.pop - dt * 4);
-      // how far its gravity reaches, and the cloud outline
+      // how far its pull reaches, and the cloud outline
       if (G.star < 0) {
         ctx.strokeStyle = 'rgba(160,220,255,0.12)'; ctx.lineWidth = 6;
         ctx.beginPath(); ctx.arc(g.x, g.y, reach(c) - 3, 0, Math.PI * 2); ctx.stroke();
@@ -388,17 +352,16 @@
       ctx.setLineDash([]);
       // the clump warms as it grows
       warm = Math.min(1, cl.n / NEED);
-      if (cl.n) toy.glow(ctx, g.x, g.y, (40 + cl.n * 4.2) * u * (1 - cl.sq * 0.4), '#ff9a4a', 0.25 + warm * 0.6 + cl.sq * 0.2);
+      if (cl.n) toy.glow(ctx, g.x, g.y, (40 + cl.n * 8.4) * u * (1 - cl.sq * 0.4), '#ff9a4a', 0.25 + warm * 0.6 + cl.sq * 0.2);
     }
     for (i = 0; i < G.specks.length; i++) {
       sp = G.specks[i];
       if (sp.c >= 0 && G.clouds[sp.c].lit > 0.6) continue;
-      r = 8.5 * u * (1 + sp.pop * 0.5);
+      r = 10 * u * (1 + sp.pop * 0.5);
       toy.glow(ctx, sp.x, sp.y, r * 2.6, CYAN, sp.held ? 0.95 : 0.6);
       toy.ball(ctx, sp.x, sp.y, r, RED);
-      plus(ctx, sp.x, sp.y, r);
     }
-    for (c = 0; c < 2; c++) {
+    for (c = 0; c < L.clouds.length; c++) {
       g = L.clouds[c]; cl = G.clouds[c];
       if (cl.lit > 0) {
         r = 54 * u * cl.lit * (1 + 0.03 * Math.sin(t * 5));
@@ -407,12 +370,12 @@
         toy.ball(ctx, g.x, g.y, r, '#ffd84d');
         toy.glow(ctx, g.x, g.y, r * 0.9, '#ffffff', 0.7);
       }
-      // the counter: how many it holds, of the twenty it needs
+      // the counter: how many it holds, of the ten it needs
       by = g.y + g.R + 16 * u;
       ctx.fillStyle = 'rgba(0,0,0,0.35)';
-      toy.rrect(ctx, g.x - 148 * u, by - 6, 296 * u, 50 * u + 4, 14); ctx.fill();
-      toy.text(ctx, String(cl.n), g.x - 112 * u, by + 21 * u, 40 * u * (1 + cl.pop * 0.25), cl.n >= NEED ? '#ffd84d' : '#ffffff');
-      tenFrames(ctx, g.x + 38 * u, by + 3 * u, cl.n, NEED, cl.n >= NEED ? '#ffd84d' : RED, 17 * u);
+      toy.rrect(ctx, g.x - 104 * u, by - 6, 208 * u, 50 * u + 4, 14); ctx.fill();
+      toy.text(ctx, String(cl.n), g.x - 62 * u, by + 21 * u, 40 * u * (1 + cl.pop * 0.25), cl.n >= NEED ? '#ffd84d' : '#ffffff');
+      tenFrames(ctx, g.x + 40 * u, by + 3 * u, cl.n, NEED, cl.n >= NEED ? '#ffd84d' : RED, 17 * u);
     }
     if (G.flash > 0 && G.star >= 0) {
       g = L.clouds[G.star];
@@ -436,7 +399,7 @@
   }
   function kTop() { return K.free ? L.kTopFree : L.kTop; }
   function newBall(n, x, y, vx, vy) {
-    var b = { n: n, x: x, y: y, vx: vx, vy: vy, r: (27 + n * 2.6) * L.u, pop: 0, wob: 0, bad: null, gone: 0, born: 0 };
+    var b = { n: n, x: x, y: y, vx: vx, vy: vy, r: (27 + n * 2.6) * L.u, pop: 0, wob: 0, gone: 0, born: 0 };
     K.balls.push(b);
     return b;
   }
@@ -445,33 +408,23 @@
     if (at >= 0) K.balls.splice(at, 1);
     if (K.sel === b) K.sel = null;
   }
-  function usable(b) { return !b.bad && !b.gone && !(K.drag && K.drag.ball === b); }
+  function usable(b) { return !b.gone && !(K.drag && K.drag.ball === b); }
   function inside(b) { return b.x > 36 && b.x < toy.W - 36 && b.y > kTop() && b.y < L.bot; }
   function ballAt(x, y, not, slack) {
     var i, b, d, best = null, bd = 1e9;
     for (i = 0; i < K.balls.length; i++) {
       b = K.balls[i];
-      if (b === not || b.bad || b.gone) continue;
+      if (b === not || b.gone) continue;
       d = dist(b.x, b.y, x, y) - b.r;
       if (d < slack && d < bd) { bd = d; best = b; }
     }
     return best;
   }
-  function count(n) {
-    var i, c = 0;
-    for (i = 0; i < K.balls.length; i++) if (K.balls[i].n === n && !K.balls[i].gone && !K.balls[i].bad) c++;
-    return c;
-  }
-  function pick(n, not) {
-    for (var i = 0; i < K.balls.length; i++) {
-      if (K.balls[i].n === n && K.balls[i] !== not && usable(K.balls[i]) && inside(K.balls[i])) return K.balls[i];
-    }
-    return null;
-  }
-  function useful(s) { return s === 2 || s === 4 || s === 6 || s === 8; }
+  // Any two that fit become one bigger ball. A sum that is too big (more than the number to make, or
+  // more than ten in free play) bounces apart again, so nothing is lost and she can never get stuck.
   function tryFuse(a, b) {
     var s = a.n + b.n, hi = Math.max(a.n, b.n), lo = Math.min(a.n, b.n), x = b.x, y = b.y, c, d, line = SAY['s' + hi + '_' + lo];
-    if (K.free && s > 10) {                              // too big for this kitchen: they bounce apart
+    if (s > (K.free ? 10 : GOALS[K.goal])) {
       d = dist(a.x, a.y, b.x, b.y) || 1;
       a.vx = (a.x - b.x) / d * 160; a.vy = (a.y - b.y) / d * 160 - 30;
       b.vx = -a.vx; b.vy = -a.vy;
@@ -488,11 +441,6 @@
     d = Math.random() * Math.PI * 2;
     K.lights.push({ x: x, y: y, vx: Math.cos(d) * 520, vy: Math.sin(d) * 520, age: 0 });
     toy.burst(x, y, { count: 7, size: 8, speed: 220, colors: ['#ffffff', '#fff0a8'] });
-    if (!K.free && !useful(s)) {                         // not a step towards the goal: it falls apart again
-      c.bad = { a: a.n, b: b.n, t: 0.85 };
-      if (line) toy.say(line);
-      return;
-    }
     toy.progress();
     if (K.free) {
       if (!K.made[s]) { K.made[s] = true; K.pops[s] = 1; toy.burst(shelfBall(s).x, shelfBall(s).y, { count: 8, size: 8, speed: 200 }); }
@@ -517,7 +465,7 @@
     var g = GOALS[K.goal], slot = L.tray[K.goal];
     K.made[g] = true; K.pops[g] = 1;
     toy.burst(slot.x + slot.w / 2, slot.y + slot.h / 2, { count: 10, size: 9, speed: 240 });
-    if (K.goal === 2) { completeStage('kitchen', ball.x, ball.y); return; }
+    if (K.goal === 2) { completeStage(GOAL_LINES[2], ball.x, ball.y); return; }
     toy.explain(SAY[GOAL_LINES[K.goal]], function () {
       var i;
       K.goal++;
@@ -526,15 +474,6 @@
         if (K.balls[i].n === GOALS[K.goal] && usable(K.balls[i])) { goalDone(K.balls[i]); return; }
       }
     });
-  }
-  function splitBack(c) {
-    var a, b, ang = Math.random() * Math.PI;
-    dropBall(c);
-    a = newBall(c.bad.a, c.x - Math.cos(ang) * 20, c.y - Math.sin(ang) * 20, -Math.cos(ang) * 190, -Math.sin(ang) * 190);
-    b = newBall(c.bad.b, c.x + Math.cos(ang) * 20, c.y + Math.sin(ang) * 20, Math.cos(ang) * 190, Math.sin(ang) * 190);
-    a.pop = b.pop = 1;
-    toy.burst(c.x, c.y, { count: 9, size: 8, speed: 210, gravity: 60, colors: ['#ffffff', '#d7dcea'] });
-    toy.miss();
   }
   function spawnEdge(n) {
     var v = toy.view(), left = Math.random() < 0.5, top = kTop();
@@ -553,17 +492,31 @@
     for (i = 0; i < K.balls.length; i++) if (!K.balls[i].gone) K.balls[i].gone = 0.01 + Math.random() * 0.2;
     toy.progress();
   }
+  // The hand shows the two balls that get closest to the number to make without going over.
   function kitchenHint() {
-    var a = null, b = null, g;
+    var g, i, j, a, b, s, score, best = null, bs = -1, list = [];
     if (K.free || locked()) return null;
     g = GOALS[K.goal];
-    if (g === 6 && pick(4) && pick(2)) { a = pick(2); b = pick(4); }
-    else if (g === 6 && count(2) >= 2) { a = pick(2); b = pick(2, a); }
-    else if (g === 8 && pick(6) && pick(2)) { a = pick(2); b = pick(6); }
-    else if (g === 8 && !pick(6) && count(4) >= 2) { a = pick(4); b = pick(4, a); }
-    else { a = pick(1); b = a ? pick(1, a) : null; }
-    if (!a || !b) return null;
+    for (i = 0; i < K.balls.length; i++) if (usable(K.balls[i]) && inside(K.balls[i])) list.push(K.balls[i]);
+    for (i = 0; i < list.length; i++) {
+      for (j = i + 1; j < list.length; j++) {
+        s = list[i].n + list[j].n;
+        if (s > g) continue;
+        score = s === g ? 100 : s;
+        if (score > bs) { bs = score; best = [list[i], list[j]]; }
+      }
+    }
+    if (!best) return null;
+    a = best[0].n <= best[1].n ? best[0] : best[1];
+    b = a === best[0] ? best[1] : best[0];
     return { x: a.x, y: a.y, toX: b.x, toY: b.y + 24 };
+  }
+  function smallest(min) {
+    var i, n = 0;
+    for (i = 0; i < K.balls.length; i++) {
+      if (usable(K.balls[i]) && K.balls[i] !== K.sel && K.balls[i].n >= min && (!n || K.balls[i].n < n)) n = K.balls[i].n;
+    }
+    return n;
   }
   function updateKitchen(t, dt) {
     var i, j, a, b, d, D, dx, dy, sp, push, top = kTop(), ones = 0, twos = 0, live = 0, big = 0, s;
@@ -575,11 +528,6 @@
       if (a.gone) {
         a.gone += dt * 1.6; a.y -= 240 * dt; a.x += Math.sin(t * 9 + i) * 3;
         if (a.gone >= 1) dropBall(a);
-        continue;
-      }
-      if (a.bad) {
-        a.bad.t -= dt; a.wob = 1;
-        if (a.bad.t <= 0) splitBack(a);
         continue;
       }
       live++;
@@ -609,7 +557,7 @@
         a.vx -= dx * 14; a.vy -= dy * 14; b.vx += dx * 14; b.vy += dy * 14;
       }
     }
-    // small atoms keep drifting in from the sides, so she can never get stuck
+    // small balls keep drifting in from the sides, so she can never get stuck
     K.spawn -= dt;
     K.sweep = Math.max(0, K.sweep - dt * 2);
     if (K.spawn <= 0 && scene === 'kitchen' && !trans) {
@@ -617,9 +565,10 @@
         if (live < 14 && ones < 5) { spawnEdge(1); K.spawn = 0.5; }
         else if (live >= 14 && ones < 2 && floatAway(big)) K.spawn = 0.8;
       } else if (!stageDone) {
-        if (live >= 13 && (ones < 4 || twos < 2)) { if (!floatAway(4)) floatAway(1); K.spawn = 0.5; }
-        else if (ones < 5) { spawnEdge(1); K.spawn = 0.6; }
-        else if (K.goal >= 1 && twos < 2) { spawnEdge(2); K.spawn = 0.6; }
+        // too crowded: a spare one floats off, or (when ones are short) the smallest bigger ball
+        if (live >= 14) { floatAway(ones > 3 ? 1 : smallest(2)); K.spawn = 0.5; }
+        else if (ones < (live >= 10 ? 2 : 5)) { spawnEdge(1); K.spawn = 0.6; }
+        else if (K.goal >= 1 && twos < 2 && live < 12) { spawnEdge(2); K.spawn = 0.6; }
       }
     }
     for (i = 0; i < K.sums.length; i++) K.sums[i].age += dt;
@@ -640,12 +589,12 @@
     for (var i = 0; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1]);
     ctx.closePath(); ctx.fill();
   }
-  function atomBall(ctx, x, y, r, n, wob, t) {
+  function numBall(ctx, x, y, r, n, wob, t) {
     var dx = wob ? Math.sin(t * 38) * 5 * wob : 0;
     toy.ball(ctx, x + dx, y, r, COLORS[n] || '#c9ccd6');
     toy.text(ctx, String(n), x + dx, y + r * 0.04, r * (n > 9 ? 0.9 : 1.12), '#ffffff');
   }
-  // what the atom is found in: the same little pictures as Atom Builder
+  // what it makes: the same little pictures as Tiny Builder
   function idea(ctx, n, x, y, t) {
     var i, a, ga = ctx.globalAlpha;
     if (n === 2) {
@@ -675,7 +624,7 @@
   }
   function shelfBall(n) {
     var s = L.shelf[n - 1];
-    return { x: s.x + s.w / 2, y: s.y + 30 };
+    return { x: s.x + s.w / 2, y: s.y + 31 };
   }
   function drawTray(ctx, t) {
     var i, s, g, k, on, ga = ctx.globalAlpha;
@@ -684,14 +633,13 @@
         s = L.shelf[i - 1]; on = !!K.made[i]; k = 1 + (K.pops[i] || 0) * 0.35;
         toy.rrect(ctx, s.x, s.y, s.w, s.h, 16);
         ctx.fillStyle = on ? 'rgba(255,255,255,0.26)' : 'rgba(0,0,0,0.22)'; ctx.fill();
-        if (on) atomBall(ctx, s.x + s.w / 2, s.y + 30, 23 * k, i, 0, t);
+        if (on) numBall(ctx, s.x + s.w / 2, s.y + 31, 24 * k, i, 0, t);
         else {
           ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 2.5; ctx.setLineDash([6, 6]);
-          ctx.beginPath(); ctx.arc(s.x + s.w / 2, s.y + 30, 22, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.arc(s.x + s.w / 2, s.y + 31, 23, 0, Math.PI * 2); ctx.stroke();
           ctx.setLineDash([]);
-          toy.text(ctx, String(i), s.x + s.w / 2, s.y + 31, 24, 'rgba(255,255,255,0.6)');
+          toy.text(ctx, String(i), s.x + s.w / 2, s.y + 32, 26, 'rgba(255,255,255,0.6)');
         }
-        toy.text(ctx, UI.elements[i - 1], s.x + s.w / 2, s.y + 66, 15, on ? '#ffffff' : 'rgba(255,255,255,0.55)');
       }
       return;
     }
@@ -703,9 +651,9 @@
         ctx.strokeStyle = 'rgba(255,240,168,' + (0.65 + 0.35 * Math.sin(t * 5)) + ')'; ctx.lineWidth = 5; ctx.stroke();
       }
       if (on) {
-        atomBall(ctx, s.x + 46, s.y + 34, 28 * k, g, 0, t);
+        numBall(ctx, s.x + 46, s.y + 34, 28 * k, g, 0, t);
         idea(ctx, g, s.x + 128, s.y + 30, t);
-        toy.text(ctx, UI.elements[g - 1], s.x + s.w / 2, s.y + 73, 18, '#ffffff');
+        toy.text(ctx, UI.things[g - 1], s.x + s.w / 2, s.y + 73, 18, '#ffffff');
       } else {
         ctx.globalAlpha = ga * (i === K.goal ? 1 : 0.5);
         ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3; ctx.setLineDash([7, 7]);
@@ -740,7 +688,7 @@
     });
   }
   function drawKitchen(ctx, t, dt) {
-    var v = toy.view(), i, b, k, q, ga = ctx.globalAlpha, top = kTop(), name;
+    var v = toy.view(), i, b, k, q, ga = ctx.globalAlpha, top = kTop();
     updateKitchen(t, dt);
     // the hot middle of the star
     ctx.drawImage(kitchenSprite(), v.x, v.y, v.w, v.h);
@@ -762,12 +710,6 @@
     }
     for (i = 0; i < K.balls.length; i++) {
       b = K.balls[i];
-      name = K.free || b.n === 1 || b.n === 2 || b.n === 6 || b.n === 8 ? UI.elements[b.n - 1] : null;
-      if (!name || b.bad || b.gone || (K.drag && K.drag.ball === b) || !(K.free || b.n > 1 || i < 3)) continue;
-      toy.text(ctx, name, b.x, b.y + b.r + 12, 15, 'rgba(255,255,255,0.92)', { weight: '700' });
-    }
-    for (i = 0; i < K.balls.length; i++) {
-      b = K.balls[i];
       if (K.drag && K.drag.ball === b) continue;
       k = b.gone ? 1 - b.gone : Math.min(1, b.born * 4);
       ctx.globalAlpha = ga * clamp01(k);
@@ -776,13 +718,13 @@
         ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 4;
         ctx.beginPath(); ctx.arc(b.x, b.y, b.r + 6 + Math.sin(t * 8) * 2, 0, Math.PI * 2); ctx.stroke();
       }
-      atomBall(ctx, b.x, b.y, b.r * (1 + b.pop * 0.35), b.n, b.wob, t);
+      numBall(ctx, b.x, b.y, b.r * (1 + b.pop * 0.35), b.n, b.wob, t);
     }
     ctx.globalAlpha = ga;
     if (K.drag) {
       b = K.drag.ball;
       toy.glow(ctx, b.x, b.y, b.r * 2.2, '#ffffff', 0.8);
-      atomBall(ctx, b.x, b.y, b.r * 1.15, b.n, 0, t);
+      numBall(ctx, b.x, b.y, b.r * 1.15, b.n, 0, t);
     }
     for (i = 0; i < K.sums.length; i++) {                 // "2 + 2 = 4"
       q = K.sums[i]; k = clamp01(q.age * 5) * clamp01((2.2 - q.age) * 2);
@@ -800,9 +742,9 @@
   // =====================================================================================
   function initOld() {
     var i, mix = [1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 6, 6, 6, 6, 6, 8, 8, 8, 8, 8];
-    O = { taps: 0, swell: 0, wob: 0, blown: false, flash: 0, shell: 0, atoms: [], dust: [], core: 0 };
+    O = { taps: 0, swell: 0, wob: 0, blown: false, flash: 0, shell: 0, bits: [], dust: [], core: 0 };
     for (i = 0; i < mix.length; i++) {
-      O.atoms.push({ n: mix[i], ang: Math.random() * 6.28, rad: 0.15 + 0.7 * Math.sqrt(Math.random()), spd: (Math.random() < 0.5 ? -1 : 1) * (0.25 + Math.random() * 0.4),
+      O.bits.push({ n: mix[i], ang: Math.random() * 6.28, rad: 0.15 + 0.7 * Math.sqrt(Math.random()), spd: (Math.random() < 0.5 ? -1 : 1) * (0.25 + Math.random() * 0.4),
         x: L.cx, y: L.cy, vx: 0, vy: 0, tw: Math.random() * 6 });
     }
   }
@@ -811,8 +753,8 @@
     scripted = true;
     toy.tween(650, function (k) { O.swell = 3 + k * 1.6; }, function () {
       O.blown = true; O.flash = 1;
-      for (i = 0; i < O.atoms.length; i++) {
-        a = O.atoms[i];
+      for (i = 0; i < O.bits.length; i++) {
+        a = O.bits[i];
         d = Math.atan2(a.y - L.cy, a.x - L.cx) + (Math.random() - 0.5) * 0.5;
         v = 170 + Math.random() * 400;
         a.vx = Math.cos(d) * v; a.vy = Math.sin(d) * v * 0.8;
@@ -871,8 +813,8 @@
       toy.glow(ctx, cx, cy, 70 * O.core, '#bfe6ff', 0.9);
       toy.ball(ctx, cx, cy, 15 * O.core, '#ffffff');
     }
-    for (i = 0; i < O.atoms.length; i++) {
-      a = O.atoms[i];
+    for (i = 0; i < O.bits.length; i++) {
+      a = O.bits[i];
       if (!O.blown) {
         a.ang += a.spd * dt * (1 + sw * 0.5);
         a.x = cx + Math.cos(a.ang) * a.rad * R * 0.84; a.y = cy + Math.sin(a.ang) * a.rad * R * 0.84;
@@ -913,7 +855,7 @@
   }
   function ringPos(ang, off) { return { x: L.cx + Math.cos(ang) * L.rx * off, y: L.dy + Math.sin(ang) * L.ry * off }; }
   function ringAngle(x, y) { return Math.atan2((y - L.dy) / L.ry, (x - L.cx) / L.rx); }
-  function rockR() { return (15 + D.rock.n * 0.95) * L.u; }
+  function rockR() { return (15 + D.rock.n * 1.9) * L.u; }
   function freeGrains() {
     var i, c = 0;
     for (i = 0; i < D.grains.length; i++) if (!D.grains[i].got) c++;
@@ -1078,12 +1020,12 @@
       toy.ball(ctx, p.x + r * 0.42, p.y + r * 0.3, r * 0.7, '#8d6a48');
       toy.ball(ctx, p.x - r * 0.4, p.y + r * 0.28, r * 0.66, '#9b7550');
       toy.ball(ctx, p.x, p.y - r * 0.1, r * 0.9, '#b58a5e');
-      // counter: grains swept up, of the twenty it needs
+      // counter: grains swept up, of the ten it needs
       n = rock.n;
       ctx.fillStyle = 'rgba(0,0,0,0.4)';
-      toy.rrect(ctx, cx - 164 * L.u, L.top + 2, 328 * L.u, 56 * L.u, 16); ctx.fill();
-      toy.text(ctx, String(n), cx - 124 * L.u, L.top + 2 + 29 * L.u, 42 * L.u * (1 + rock.pop * 0.2), '#ffd84d');
-      tenFrames(ctx, cx + 40 * L.u, L.top + 2 + 9 * L.u, n, NEED, '#ffd84d', 19 * L.u);
+      toy.rrect(ctx, cx - 114 * L.u, L.top + 2, 228 * L.u, 56 * L.u, 16); ctx.fill();
+      toy.text(ctx, String(n), cx - 70 * L.u, L.top + 2 + 29 * L.u, 42 * L.u * (1 + rock.pop * 0.2), '#ffd84d');
+      tenFrames(ctx, cx + 42 * L.u, L.top + 2 + 9 * L.u, n, NEED, '#ffd84d', 19 * L.u);
     } else {
       ex = D.from.x + (e.x - D.from.x) * zk; ey = D.from.y + (e.y - D.from.y) * zk;
       er = (D.from.r + (e.r - D.from.r) * zk) * (1 + D.wob * 0.06 * Math.sin(t * 26));
@@ -1128,7 +1070,7 @@
     if (trans) return;
     if (scene === 'stretch') {
       toy.burst(x, y, { count: 3, size: 6 });
-      stretchBy(0.07);
+      stretchBy(0.1);
     } else if (scene === 'gas') {
       // a tap gives the gas nearby a little tug
       for (i = 0; i < G.specks.length; i++) {
@@ -1136,7 +1078,7 @@
         if (b.c >= 0 || dist(b.x, b.y, x, y) > 110) continue;
         b.vx += (x - b.x) * 1.6; b.vy += (y - b.y) * 1.6; b.pop = 1;
       }
-      for (i = 0; i < 2; i++) if (dist(x, y, L.clouds[i].x, L.clouds[i].y) < L.clouds[i].R) G.clouds[i].pop = 1;
+      for (i = 0; i < L.clouds.length; i++) if (dist(x, y, L.clouds[i].x, L.clouds[i].y) < L.clouds[i].R) G.clouds[i].pop = 1;
       toy.burst(x, y, { count: 3, size: 6, colors: [CYAN, '#ffffff'] });
       if (!locked()) toy.miss();
     } else if (scene === 'kitchen') {
@@ -1202,7 +1144,7 @@
       var d, add;
       if (scene === 'stretch' && S.drag) {
         d = dist(x, y, S.drag.x, S.drag.y);
-        add = Math.min(d / 700, 0.28 - S.drag.add);
+        add = Math.min(d / 450, 0.4 - S.drag.add);
         S.drag.x = x; S.drag.y = y; S.drag.add += add;
         if (add > 0) stretchBy(add);
       } else if (scene === 'gas' && G.finger) {
@@ -1225,7 +1167,7 @@
         a = K.drag.ball;
         K.drag = null;
         a.vx = (Math.random() - 0.5) * 60; a.vy = (Math.random() - 0.5) * 60;
-        if (K.balls.indexOf(a) < 0 || a.bad || a.gone) return;
+        if (K.balls.indexOf(a) < 0 || a.gone) return;
         b = ballAt(a.x, a.y, a, a.r + 12);
         if (b && !locked()) tryFuse(a, b);
         else if (b) { a.pop = b.pop = 1; }
@@ -1246,7 +1188,7 @@
   toy.debug(function () {
     var balls = (K.balls || []).map(function (b) { return b.n; }).sort().join('');
     return { scene: scene, stage: stage, scripted: scripted, stageDone: stageDone, zoom: !!trans,
-      stretch: Math.round((S.p || 0) * 100), small: G.clouds ? G.clouds[0].n : 0, big: G.clouds ? G.clouds[1].n : 0,
+      stretch: Math.round((S.p || 0) * 100), gas: G.clouds ? G.clouds[0].n : 0,
       goal: K.goal, balls: balls, free: !!K.free, taps: O.taps, grains: D.rock ? D.rock.n : 0, phase: D.phase, rain: D.rain };
   });
 

@@ -16,11 +16,11 @@ Interactive 3D learning games for a 6-year-old. They are built to run on an old 
 | 💧 Teddy’s Water Play | `teddy-water-play/` | Compare scoops of two sizes in one jug |
 | 🍓 The Missing Strawberry | `missing-strawberry/` | Find clues, sequence pictures and retell the picnic mystery |
 | 🎭 Jisha’s Puppet Show | `puppet-show/` | Cast, move and caption three scenes, then replay the show |
-| 🌟 Star Dust | `star-dust/` | Space stretches, gravity lights a star, stars squeeze small atoms into bigger ones (1+1=2, up to 6 and 8), dust gathers into Earth |
-| 🌊 First Tiny Life | `first-life/` | Chains and pockets in the early sea, cells doubling 1-2-4-8-16, which family grows best in which home, and the branching tree of life |
-| ⚛️ Atom Builder | `atom-builder/` | Protons, neutrons and electrons: build hydrogen, helium, carbon and oxygen by counting |
-| 📸 Electron Peekaboo | `electron-peekaboo/` | Quantum surprises: where an electron turns up, the cloud of dots, and stripes through two doors that vanish when watched |
-| ✨ Magic Twins | `magic-twins/` | Entanglement: linked twins match when the dials agree; turning a dial changes how often, tallied out of ten |
+| 🌟 Star Dust | `star-dust/` | Space stretches, gas pulls together and lights a star, stars squash tiny balls into bigger ones (sums up to 6 and 8), star dust gathers into Earth |
+| 🌊 First Tiny Life | `first-life/` | Bits stick together in the early sea, tiny blobs double 1-2-4-8, each kind grows best in its own home, and the family tree of living things |
+| 🎈 Tiny Builder | `atom-builder/` | Atoms without the words: everything is made of tiny balls, and counting the red balls (1, 2, 6, 8) makes a different thing |
+| 📸 Peekaboo Dot | `electron-peekaboo/` | Quantum surprises without the words: a tiny dot pops up somewhere new each peek but likes the middle, and its stripes through two doors vanish when watched |
+| ✨ Magic Twins | `magic-twins/` | Entanglement without the words: linked twins always match, nobody knows the colour until a box opens, and a flipped box makes them always different |
 
 ## How it's put together
 - The whole site is plain static files. Each game lives in its own folder, and `index.html` at the root is the menu.

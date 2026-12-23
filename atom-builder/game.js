@@ -1,60 +1,49 @@
-/* Atom Builder: she builds hydrogen, helium, carbon and oxygen out of protons, neutrons and electrons.
- * Built on shared/toy.js (read its header first). All words are in text.js.
+/* Tiny Builder (folder atom-builder). Two ideas: everything is made of tiny balls, and counting the red
+ * balls inside one tells you what it makes (1 Sun gas, 2 balloon gas, 6 pencil stuff, 8 the air we breathe).
+ * Built on shared/toy.js (read its header first). All words are in text.js, in words a 6-year-old uses.
  *
- * How the lesson is written: each step is a GOAL (how many of each piece), not a required order of taps.
- * Any touch changes the atom; the step is done when the counts match. Wrong pieces are never a dead end:
- * the card flashes and she can tap the piece to take it back out.
+ * She only ever adds red balls, with one big button. The grey balls and blue dots that keep a tiny ball
+ * calm hop in by themselves. Each lesson is a number of red balls to reach, and she cannot overshoot it.
+ * In free play a second button takes a red ball away again (1 to 10) and the picture shows what it makes.
  */
 (function () {
   'use strict';
 
   var T = window.GAME_TEXT.en, UI = T.ui, SAY = T.narration, PROMPTS = T.stages;
-  var toy = window.createToy({ title: UI.title, emoji: '⚛️', stars: 5, sky: drawSky, portrait: true });
+  var toy = window.createToy({ title: UI.title, emoji: '🎈', stars: 5, sky: drawSky, portrait: true });
 
-  var KINDS = [
-    { type: 'p', color: '#ef4a3c', sign: '+', max: 10 },
-    { type: 'n', color: '#93a7c4', sign: '', max: 12 },
-    { type: 'e', color: '#35dcff', sign: '-', max: 10 }
-  ];
-  var KIND = { p: KINDS[0], n: KINDS[1], e: KINDS[2] };
-  var TYPES = ['p', 'n', 'e'];
-  // fewest and most neutrons that sit calmly with 1..10 protons
-  var STABLE = [null, [0, 1], [1, 2], [3, 4], [5, 5], [5, 6], [6, 7], [7, 8], [8, 10], [10, 10], [10, 12]];
-  var FREE_STARTS = [[1, 0, 1], [1, 1, 1], [2, 2, 2], [3, 4, 3], [4, 5, 4], [5, 6, 5], [2, 1, 1], [3, 3, 2]];
+  // p = red ball, n = grey ball, e = blue dot
+  var KIND = { p: { color: '#ef4a3c' }, n: { color: '#93a7c4' }, e: { color: '#35dcff' } };
+  var GREY = [0, 0, 2, 4, 5, 6, 6, 7, 8, 10, 10];    // grey balls that sit calmly with 0..10 red ones
+  var MAX = 10;
   var RING = [118, 192], RING_SPEED = [1.5, -0.95];
-  var BIN_W = 250, BIN_H = 165;
+  var ADD_R = 80, TAKE_R = 56;
 
-  // Stage 0 is the zoom from a balloon down to one atom. Stages 1..4 are goals.
+  // Stage 0 is the zoom from a balloon down to one tiny ball. Stages 1..4 are a number of red balls to make.
   var STAGES = [
     null,
-    { steps: [
-      { prompt: PROMPTS[1].prompts[0], goal: { p: 1 } },
-      { prompt: PROMPTS[1].prompts[1], goal: { p: 1, n: 0, e: 1 }, line: 'hydrogen' }] },
-    { steps: [
-      { prompt: PROMPTS[2].prompts[0], goal: { p: 2 }, pushLine: 'push' },   // the second proton is pushed out
-      { prompt: PROMPTS[2].prompts[1], goal: { n: 2 } },
-      { prompt: PROMPTS[2].prompts[2], goal: { p: 2, n: 2 }, line: 'hold' },
-      { prompt: PROMPTS[2].prompts[3], goal: { p: 2, n: 2, e: 2 }, line: 'helium' }] },
-    { target: 6, steps: [{ prompt: PROMPTS[3].prompts[0], goal: { p: 6, n: 6, e: 6 }, line: 'carbon' }] },
-    { target: 8, steps: [{ prompt: PROMPTS[4].prompts[0], goal: { p: 8, n: 8, e: 8 }, line: 'oxygen' }] }
+    { target: 1, line: 'sun' },
+    { target: 2, line: 'balloon' },
+    { target: 6, line: 'pencil' },
+    { target: 8, line: 'air' }
   ];
   var FREE_PROMPT = PROMPTS[5].prompts[0];
 
   // ---------- state ----------
   var L = {};                        // layout, filled in by layout()
   var mode = 'zoom';                 // 'zoom' | 'build' | 'free'
-  var stage = 0, step = 0, target = 0;
-  var stageDone = false;             // goal reached: the atom is locked until Next
+  var stage = 0, target = 0;
+  var stageDone = false;             // the number is reached: locked until Next
   var scripted = false;              // a little scene is playing: touches only make things wiggle
-  var pushTold = false, heavierTold = false;
+  var pushTold = false;
   var cnt = { p: 0, n: 0, e: 0 };
   var nuc = [], els = [], ghosts = [];
   var yaw = 0.4, pitch = 0.3, vyaw = 0.35, vpitch = 0, spinning = null;
-  var ballSize = 30, wobble = 0, pushing = null;
+  var ballSize = 30, pushing = null;
   var ringPhase = [0, 0];
-  var trayK = 0, bins = [{ bounce: 0, nope: 0 }, { bounce: 0, nope: 0 }, { bounce: 0, nope: 0 }];
-  var drag = null;                   // a piece being dragged out of a bin
-  var badge = null, balloonUp = null, tilt = 0;
+  var trayK = 0, btns = [{ bounce: 0, nope: 0 }, { bounce: 0, nope: 0 }];   // the add button, the take-away button
+  var drag = null;                   // a red ball being dragged out of the add button
+  var badge = null, balloonUp = null;
   var zoom = { phase: 0, k: 0, balls: [], focus: null, pop: 0, teddy: 0 };
   var specks = [];
 
@@ -63,16 +52,14 @@
   }());
 
   function layout() {
-    var i;
-    L.bins = [];
     if (toy.portrait) {
-      L.cx = 384; L.cy = 405;
-      for (i = 0; i < 3; i++) L.bins.push({ x: 4 + i * 255, y: 668 });
-      L.badge = { x: 104, y: 150 }; L.note = { x: 384, y: 636 }; L.bal = { x: 655, y: 150 };
+      L.cx = 384; L.cy = 430;
+      L.add = { x: 384, y: 755 }; L.take = { x: 170, y: 770 };
+      L.badge = { x: 130, y: 160 }; L.count = { x: 620, y: 120 };
     } else {
-      L.cx = 375; L.cy = 345;
-      for (i = 0; i < 3; i++) L.bins.push({ x: 756, y: 80 + i * 176 });
-      L.badge = { x: 100, y: 160 }; L.note = { x: 400, y: 104 }; L.bal = { x: 118, y: 560 };
+      L.cx = 420; L.cy = 345;
+      L.add = { x: 880, y: 350 }; L.take = { x: 880, y: 520 };
+      L.badge = { x: 130, y: 170 }; L.count = { x: 880, y: 120 };
     }
     L.balloon = { x: L.cx + 95, y: L.cy - 95 };
     L.teddy = { x: L.cx - 95, y: L.cy + 150 };
@@ -80,34 +67,25 @@
   toy.onResize(layout);
 
   function clamp01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
-  function curStep() { return STAGES[stage].steps[step]; }
   function locked() { return scripted || stageDone || toy.busy() || trayK < 1; }
-  function met(goal) {
-    for (var i = 0; i < 3; i++) if (goal[TYPES[i]] != null && cnt[TYPES[i]] !== goal[TYPES[i]]) return false;
-    return true;
+  function near(p, x, y, r) { var dx = x - p.x, dy = y - p.y; return dx * dx + dy * dy < r * r; }
+  function onAdd(x, y) { return trayK >= 1 && near(L.add, x, y, ADD_R + 14); }
+  // where each kind of piece comes from and goes back to
+  function home(type) {
+    var v = toy.view();
+    if (type === 'p') return L.add;
+    if (type === 'n') return { x: v.x - 50, y: L.cy + 150 };
+    return { x: L.cx + 120, y: v.y - 50 };
   }
-  function binBall(type) {
-    var b = L.bins[TYPES.indexOf(type)];
-    return { x: b.x + 62, y: b.y + 60 };
-  }
-  function binAt(x, y) {
-    if (trayK < 1) return -1;
-    for (var i = 0; i < 3; i++) {
-      if (x >= L.bins[i].x && x <= L.bins[i].x + BIN_W && y >= L.bins[i].y && y <= L.bins[i].y + BIN_H) return i;
-    }
-    return -1;
-  }
-  function calm() {
-    var s = STABLE[cnt.p];
-    if (!s) return 0;
-    if (cnt.n < s[0]) return -1;                         // too few neutrons
-    if (cnt.n > s[1]) return mode === 'free' ? 1 : 0;    // too many (only pointed out in free play)
-    return 0;
+  function last(type) {
+    var list = type === 'e' ? els : nuc, i;
+    for (i = list.length - 1; i >= 0; i--) if (list[i].type === type) return list[i];
+    return null;
   }
 
   // ---------- pieces come and go ----------
-  // A new piece flies in from (fromX, fromY); with no start point it is simply there.
-  function spawn(type, fromX, fromY) {
+  // A new piece flies in from `from` after `delay` ms; with no start point it is simply there.
+  function spawn(type, from, delay) {
     var obj = { type: type, pop: 0, sx: L.cx, sy: L.cy, sr: 16, sz: 0, fly: null };
     if (type === 'e') {
       obj.ang = null; obj.r = RING[els.length < 2 ? 0 : 1];
@@ -120,17 +98,19 @@
       nuc.push(obj);
     }
     cnt[type]++;
-    if (fromX == null) return obj;
-    obj.fly = { x: fromX, y: fromY, k: 0 };
-    toy.tween(380, function (k) { obj.fly.k = k; }, function () {
-      obj.fly = null;
-      obj.pop = 1;
-      toy.burst(obj.sx, obj.sy, { count: 5, size: 7, speed: 150, colors: [KIND[type].color, '#ffffff'] });
+    if (!from) return obj;
+    obj.fly = { x: from.x, y: from.y, k: 0 };
+    toy.after(delay || 0, function () {
+      toy.tween(380, function (k) { if (obj.fly) obj.fly.k = k; }, function () {
+        obj.fly = null;
+        obj.pop = 1;
+        toy.burst(obj.sx, obj.sy, { count: 5, size: 7, speed: 150, colors: [KIND[type].color, '#ffffff'] });
+      });
     });
     return obj;
   }
   function unspawn(obj) {
-    var list = obj.type === 'e' ? els : nuc, at = list.indexOf(obj), to = binBall(obj.type);
+    var list = obj.type === 'e' ? els : nuc, at = list.indexOf(obj), to = home(obj.type);
     if (at < 0) return;
     list.splice(at, 1);
     cnt[obj.type]--;
@@ -138,90 +118,88 @@
     ghosts.push(g);
     toy.tween(360, function (k) { g.k = k; }, function () {
       ghosts.splice(ghosts.indexOf(g), 1);
-      bins[TYPES.indexOf(obj.type)].bounce = 1;
+      if (obj.type === 'p') btns[0].bounce = 1;
     });
   }
-  function userAdd(type, fromX, fromY) {
-    var i = TYPES.indexOf(type);
-    if (locked()) { bins[i].nope = 1; return; }
-    if (cnt[type] >= KIND[type].max) { bins[i].nope = 1; toy.miss(); return; }
-    bins[i].bounce = 1;
-    changed(type, 1, spawn(type, fromX, fromY));
+  // The helpers look after themselves: grey balls and blue dots hop in (or out) to match the red balls.
+  // Returns the ms until the last one has landed.
+  function balance(delay) {
+    var n = 0;
+    while (cnt.n < GREY[cnt.p]) spawn('n', home('n'), delay + n++ * 130);
+    while (cnt.n > GREY[cnt.p]) unspawn(last('n'));
+    while (cnt.e < cnt.p) spawn('e', home('e'), delay + n++ * 130);
+    while (cnt.e > cnt.p) unspawn(last('e'));
+    return n ? delay + (n - 1) * 130 + 400 : 0;
   }
-  function userRemove(obj) {
-    if (locked()) { obj.pop = 1; return; }
-    unspawn(obj);
-    changed(obj.type, -1, null);
+
+  // ---------- her two moves ----------
+  function addRed(from) {
+    var obj;
+    if (locked() || cnt.p >= MAX) { btns[0].nope = 1; return; }
+    btns[0].bounce = 1;
+    obj = spawn('p', from || L.add, 0);
+    if (mode === 'build' && cnt.p === 2 && !pushTold) { pushScene(obj); return; }
+    balance(260);
+    changed();
   }
-  function sayCount(type) {
-    if (cnt[type] > 0) toy.say(SAY[type + cnt[type]]);
+  function takeRed(obj) {
+    if (locked() || cnt.p <= 1) { btns[1].nope = 1; if (obj) obj.pop = 1; return; }
+    btns[1].bounce = 1;
+    unspawn(obj || last('p'));
+    balance(120);
+    changed();
+  }
+  function changed() {
+    showBadge(cnt.p);
+    toy.progress();
+    if (mode === 'free') { toy.say(SAY['f' + cnt.p]); return; }
+    if (cnt.p >= target) { finishStage(); return; }
+    if (SAY['c' + cnt.p]) toy.say(SAY['c' + cnt.p]);
   }
 
   // ---------- the lesson ----------
-  function changed(type, delta, obj) {
-    if (mode === 'free') { freeChanged(type); return; }
-    // Two protons alone never stay together: with no neutron the new one is pushed straight out.
-    if (delta > 0 && type === 'p' && cnt.p >= 2 && cnt.n === 0) { pushOut(obj); return; }
-    var goal = curStep().goal, want = goal[type];
-    if (met(goal)) { completeStep(); return; }
-    var good = want == null ? delta < 0 : (delta > 0 ? cnt[type] <= want : cnt[type] >= want);
-    if (good) toy.progress();
-    else {
-      toy.miss();
-      bins[TYPES.indexOf(type)].nope = 1;
-    }
-    sayCount(type);
-  }
-  function startStep() {
-    toy.prompt(curStep().prompt);
-    if (met(curStep().goal)) completeStep();      // she got there already while experimenting
-  }
-  function nextStep() { step++; startStep(); }
-  function completeStep() {
-    var st = curStep();
-    if (step < STAGES[stage].steps.length - 1) {
-      if (st.line) toy.explain(SAY[st.line], nextStep);
-      else nextStep();
-      return;
-    }
+  function finishStage() {
     stageDone = true;
-    toy.star(stage);
-    toy.burst(L.cx, L.cy, { count: 26, speed: 420, size: 13 });
-    showBadge(cnt.p);
-    if (stage === 2) floatBalloon();
-    toy.explain(SAY[st.line], function () { toy.next(UI.next, nextStage); });
+    toy.after(750, function () {                   // let the helpers land first
+      toy.star(stage);
+      toy.burst(L.cx, L.cy, { count: 26, speed: 420, size: 13 });
+      if (stage === 2) floatBalloon();
+      toy.explain(SAY[STAGES[stage].line], function () { toy.next(UI.next, nextStage); });
+    });
   }
-  function pushOut(obj) {
-    var other = null, i;
+  // The one time she sees why the grey balls are there: two red balls alone shove each other apart,
+  // then the grey balls hop in and everything sits still.
+  function pushScene(obj) {
+    var other = null, i, waits = 2;
+    function done() {
+      if (--waits) return;
+      scripted = false;
+      changed();
+    }
     for (i = 0; i < nuc.length; i++) if (nuc[i].type === 'p' && nuc[i] !== obj) other = nuc[i];
     scripted = true;
-    toy.after(400, function () { pushing = { a: obj, b: other, next: 0 }; });
-    toy.after(1350, function () {
+    pushTold = true;
+    toy.after(420, function () {
+      pushing = { a: obj, b: other, next: 0 };
+      toy.explain(SAY.push, done);
+    });
+    toy.after(2500, function () {
       pushing = null;
-      toy.burst(obj.sx, obj.sy, { count: 8, size: 8, colors: ['#ffd84d', '#ffffff'] });
-      unspawn(obj);
-      toy.after(450, function () {
-        scripted = false;
-        if (curStep().pushLine && !pushTold) {
-          pushTold = true;
-          toy.explain(SAY[curStep().pushLine], nextStep);
-        } else {
-          toy.miss();
-        }
-      });
+      toy.after(balance(0) + 300, done);
     });
   }
   function startStage(n) {
-    stage = n; step = 0; stageDone = false; badge = null;
-    target = STAGES[n].target || 0;
+    stage = n; stageDone = false;
+    target = STAGES[n].target;
     toy.stage(n);
-    if (n !== 1) { startStep(); return; }
-    // The atom she zoomed into comes apart: its pieces fly to the tray, ready to build with.
+    if (n !== 1) { toy.prompt(PROMPTS[n].prompts[0]); return; }
+    // The tiny ball she zoomed into comes apart, and the button to build her own slides in.
     scripted = true;
+    badge = null;
     toy.tween(500, function (k) { trayK = k; }, function () {
       var all = nuc.concat(els);
       all.forEach(function (obj, i) { toy.after(i * 130, function () { unspawn(obj); }); });
-      toy.after(all.length * 130 + 450, function () { scripted = false; startStep(); });
+      toy.after(all.length * 130 + 450, function () { scripted = false; toy.prompt(PROMPTS[1].prompts[0]); });
     }, toy.ease.out);
   }
   function nextStage() {
@@ -229,7 +207,7 @@
     toy.finale(UI.finaleTitle, UI.finaleText, { again: restart, play: startFree });
   }
   function restart() {
-    mode = 'zoom'; stage = 0; step = 0; target = 0;
+    mode = 'zoom'; stage = 0; target = 0;
     stageDone = scripted = pushTold = false;
     nuc = []; els = []; ghosts = []; cnt = { p: 0, n: 0, e: 0 };
     badge = null; trayK = 0; pushing = null; drag = null;
@@ -239,37 +217,18 @@
   }
 
   // ---------- free play ----------
-  function setAtom(want, done) {
-    scripted = true;
-    var old = nuc.concat(els), n = 0;
-    old.forEach(function (obj) { unspawn(obj); });
-    TYPES.forEach(function (type, t) {
-      for (var i = 0; i < want[t]; i++) {
-        (function (delay) {
-          toy.after(delay, function () { var from = binBall(type); spawn(type, from.x, from.y); });
-        }(400 + n * 110));
-        n++;
-      }
-    });
-    toy.after(400 + n * 110 + 420, function () { scripted = false; if (done) done(); });
-  }
   function startFree() {
-    var pick;
-    mode = 'free'; stageDone = false; target = 0; heavierTold = false;
+    var want, n = 0, wait;
+    mode = 'free'; stageDone = false; target = 0;
     toy.stage(5);
     toy.prompt(FREE_PROMPT);
-    do { pick = FREE_STARTS[Math.floor(Math.random() * FREE_STARTS.length)]; } while (pick[0] === cnt.p);
-    badge = null;
-    setAtom(pick, function () { showBadge(cnt.p); });
-  }
-  function freeChanged(type) {
+    do { want = 1 + Math.floor(Math.random() * MAX); } while (want === cnt.p);
+    scripted = true;
+    while (cnt.p > want) unspawn(last('p'));
+    while (cnt.p < want) spawn('p', L.add, n++ * 110);
+    wait = Math.max(balance(n * 110 + 150), n * 110 + 400);
     showBadge(cnt.p);
-    if (cnt.p === 1 && cnt.n === 1 && type === 'n' && !heavierTold) {
-      heavierTold = true;
-      toy.say(SAY.heavier);
-    } else {
-      sayCount(type);
-    }
+    toy.after(wait + 100, function () { scripted = false; });
   }
 
   // ---------- rewards ----------
@@ -284,7 +243,7 @@
     toy.tween(3600, function (k) { b.k = k; }, function () { if (balloonUp === b) balloonUp = null; }, toy.ease.linear);
   }
 
-  // ---------- stage 0: balloon -> tiny balls -> one atom ----------
+  // ---------- stage 0: balloon -> tiny balls -> inside one tiny ball ----------
   function zoomTap(x, y) {
     var dx, dy, i, best = null, bd = 1e9, d;
     if (scripted) return;
@@ -321,17 +280,15 @@
     scripted = true;
     best.pop = 1;
     zoom.focus = best;
-    // this is a helium atom, like the ones inside the balloon
+    // inside it: two red balls, two grey balls, two blue dots, like the ones in a real balloon
     nuc = []; els = []; cnt = { p: 0, n: 0, e: 0 };
-    [['p', 2], ['n', 2], ['e', 2]].forEach(function (pair) {
-      for (var j = 0; j < pair[1]; j++) spawn(pair[0]);
-    });
+    ['p', 'p', 'n', 'n', 'e', 'e'].forEach(function (type) { spawn(type); });
     zoom.phase = 'to2';
     toy.tween(1300, function (k) { zoom.k = k; }, function () {
       mode = 'build'; stageDone = true; scripted = false;
       toy.star(0);
       toy.burst(L.cx, L.cy, { count: 22, speed: 400, size: 13 });
-      toy.explain(SAY.atoms, function () { toy.next(UI.next, nextStage); });
+      toy.explain(SAY.balls, function () { toy.next(UI.next, nextStage); });
     });
   }
   function zoomHint() {
@@ -359,24 +316,23 @@
     return best;
   }
   toy.onTap(function (x, y) {
+    var hit;
     if (mode === 'zoom') { zoomTap(x, y); return; }
-    var i = binAt(x, y), from, hit;
-    if (i >= 0) {
-      from = binBall(TYPES[i]);
-      userAdd(TYPES[i], from.x, from.y);
-      return;
-    }
+    if (onAdd(x, y)) { addRed(null); return; }
+    if (mode === 'free' && near(L.take, x, y, TAKE_R + 14)) { takeRed(null); return; }
     hit = particleAt(x, y);
-    if (hit) userRemove(hit);
-    else toy.burst(x, y, { count: 4, size: 7 });
+    if (!hit) { toy.burst(x, y, { count: 4, size: 7 }); return; }
+    // in free play a red ball she taps hops back out; everything else just wiggles
+    if (mode === 'free' && hit.type === 'p') takeRed(hit);
+    else hit.pop = 1;
   });
   toy.onDrag({
     start: function (x, y) {
       if (mode === 'zoom') return false;
-      var i = binAt(x, y), dx = x - L.cx, dy = y - L.cy;
-      if (i >= 0) {
-        if (locked()) { bins[i].nope = 1; return false; }
-        drag = { type: TYPES[i], x: x, y: y };
+      var dx = x - L.cx, dy = y - L.cy;
+      if (onAdd(x, y)) {
+        if (locked() || cnt.p >= MAX) { btns[0].nope = 1; return false; }
+        drag = { x: x, y: y };
         return true;
       }
       if (dx * dx + dy * dy < (RING[1] + 40) * (RING[1] + 40)) {
@@ -395,36 +351,20 @@
     end: function (x, y) {
       spinning = null;
       if (!drag) return;
-      var type = drag.type, from = binBall(type);
       drag = null;
-      // wherever she lets go, the piece goes in (a wobbly tap on a bin still counts)
-      if (binAt(x, y) >= 0) userAdd(type, from.x, from.y);
-      else userAdd(type, x, y - 34);
+      // wherever she lets go, the ball goes in (a wobbly tap on the button still counts)
+      addRed(onAdd(x, y) ? null : { x: x, y: y - 34 });
     }
   });
 
-  // Where the hand should point: the first count that does not match the goal.
+  // The hand only ever has one place to point: the add button.
   toy.hint(function () {
-    var i, type, want, from, k, b;
     if (mode === 'zoom') return scripted ? null : zoomHint();
-    if (mode === 'free' || locked()) return null;
-    var goal = curStep().goal;
-    for (i = 0; i < 3; i++) {
-      type = TYPES[i]; want = goal[type];
-      if (want == null || cnt[type] === want) continue;
-      if (cnt[type] < want) { from = binBall(type); return { x: from.x, y: from.y }; }
-      var list = type === 'e' ? els : nuc;
-      for (k = list.length - 1; k >= 0; k--) {
-        b = list[k];
-        if (b.type === type && !b.fly && particleAt(b.sx, b.sy) === b) return { x: b.sx, y: b.sy };
-      }
-      // the one to take out is hidden behind the others: spin the middle to find it
-      return { x: L.cx - 70, y: L.cy, toX: L.cx + 70, toY: L.cy };
-    }
-    return null;
+    if (mode === 'free' || locked() || cnt.p >= target) return null;
+    return { x: L.add.x, y: L.add.y };
   });
   toy.debug(function () {
-    return { mode: mode, stage: stage, step: step, p: cnt.p, n: cnt.n, e: cnt.e, scripted: scripted,
+    return { mode: mode, stage: stage, red: cnt.p, grey: cnt.n, blue: cnt.e, scripted: scripted,
       stageDone: stageDone, zoom: zoom.phase, badge: badge ? badge.el : 0 };
   });
 
@@ -433,24 +373,20 @@
     var i, j, a, b, dx, dy, dz, d, D, push, iter, n = nuc.length;
     var size = n <= 4 ? 30 : Math.max(20, 30 - (n - 4) * 0.6);
     ballSize += (size - ballSize) * Math.min(1, dt * 8);
-    wobble += ((calm() !== 0 ? 1 : 0) - wobble) * Math.min(1, dt * 5);
 
-    // nucleus: every ball is pulled to the middle and the balls push each other apart
+    // the middle: every ball is pulled inwards and the balls push each other apart
     D = ballSize * 1.8;
     for (i = 0; i < n; i++) {
       a = nuc[i];
       push = Math.min(1, dt * 5);
       a.x -= a.x * push; a.y -= a.y * push; a.z -= a.z * push;
-      if (wobble > 0.02) {
-        a.x += (Math.random() - 0.5) * wobble * 5; a.y += (Math.random() - 0.5) * wobble * 5;
-      }
       a.pop = Math.max(0, a.pop - dt * 4);
     }
     if (pushing && pushing.b) {
       a = pushing.a; b = pushing.b;
       dx = a.x - b.x; dy = a.y - b.y; dz = a.z - b.z;
       d = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1;
-      push = 200 * dt / d;
+      push = 400 * dt / d;
       a.x += dx * push + (Math.random() - 0.5) * 7; a.y += dy * push + (Math.random() - 0.5) * 7; a.z += dz * push;
       b.x -= dx * push + (Math.random() - 0.5) * 7; b.y -= dy * push + (Math.random() - 0.5) * 7; b.z -= dz * push;
       if (t > pushing.next) {
@@ -480,17 +416,17 @@
       yaw += vyaw * dt; pitch += vpitch * dt;
     }
     var cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
-    var sway = Math.sin(t * 19) * 3 * wobble, X, Y, Z, z1, persp;
+    var X, Y, Z, z1, persp;
     for (i = 0; i < n; i++) {
       a = nuc[i];
       X = a.x * cy + a.z * sy; z1 = -a.x * sy + a.z * cy;
       Y = a.y * cp - z1 * sp; Z = a.y * sp + z1 * cp;
       persp = 1 + Z / 700;
-      a.sx = L.cx + X * persp + sway; a.sy = L.cy + Y * persp; a.sz = Z;
+      a.sx = L.cx + X * persp; a.sy = L.cy + Y * persp; a.sz = Z;
       a.sr = ballSize * persp * (1 + a.pop * 0.3);
     }
 
-    // electrons: spread evenly round their cloud ring, two on the inner ring and the rest outside
+    // blue dots: spread evenly round their cloud ring, two on the inner ring and the rest outside
     ringPhase[0] += RING_SPEED[0] * dt; ringPhase[1] += RING_SPEED[1] * dt;
     var outer = Math.max(0, els.length - 2), inner = els.length - outer, ring, want, rr;
     for (i = 0; i < els.length; i++) {
@@ -509,25 +445,16 @@
       a.sr = 16 * (1 + a.pop * 0.5);
       a.pop = Math.max(0, a.pop - dt * 4);
     }
-    for (i = 0; i < 3; i++) {
-      bins[i].bounce = Math.max(0, bins[i].bounce - dt * 4);
-      bins[i].nope = Math.max(0, bins[i].nope - dt * 3);
+    for (i = 0; i < 2; i++) {
+      btns[i].bounce = Math.max(0, btns[i].bounce - dt * 4);
+      btns[i].nope = Math.max(0, btns[i].nope - dt * 3);
     }
-    tilt += (Math.max(-0.4, Math.min(0.4, (cnt.p - cnt.e) * 0.1)) - tilt) * Math.min(1, dt * 5);
   }
 
   // ---------- drawing: small things ----------
-  function sign(ctx, x, y, r, s) {
-    if (!s) return;
-    var w = r * 0.95, h = r * 0.26;
-    ctx.fillStyle = '#fff';
-    ctx.fillRect(x - w / 2, y - h / 2, w, h);
-    if (s === '+') ctx.fillRect(x - h / 2, y - w / 2, h, w);
-  }
   function piece(ctx, type, x, y, r) {
     if (type === 'e') toy.glow(ctx, x, y, r < 20 ? r * 2.4 : r * 1.5, KIND.e.color, 0.7);
     toy.ball(ctx, x, y, r, KIND[type].color);
-    sign(ctx, x, y, r, KIND[type].sign);
   }
   function disc(ctx, x, y, r, color) {
     ctx.fillStyle = color;
@@ -599,7 +526,7 @@
     disc(ctx, x - 20 * s, y + 6 * s, 15 * s, color); disc(ctx, x, y - 6 * s, 21 * s, color);
     disc(ctx, x + 22 * s, y + 4 * s, 16 * s, color); oval(ctx, x, y + 12 * s, 34 * s, 11 * s, color);
   }
-  // one tiny picture for each of the first ten elements
+  // one tiny picture for each number of red balls, 1 to 10
   function idea(ctx, el, x, y, t) {
     var i, a;
     if (el === 1) {
@@ -660,7 +587,7 @@
     }
   }
 
-  // ---------- drawing: the atom ----------
+  // ---------- drawing: inside the tiny ball ----------
   function ringSprite(R) {
     var S = R + 34;
     return toy.sprite('ring|' + R, S * 2, S * 2, function (g) {
@@ -672,7 +599,7 @@
       g.fillRect(0, 0, S * 2, S * 2);
     });
   }
-  function drawAtom(ctx, t) {
+  function drawTiny(ctx, t) {
     var i, k, S, b, x, y, ga = ctx.globalAlpha, order;
     for (i = 0; i < 2; i++) {
       k = 1 + 0.014 * Math.sin(t * 1.3 + i * 2);
@@ -710,69 +637,56 @@
       g = ghosts[i]; k = g.k;
       piece(ctx, g.type, g.x0 + (g.x1 - g.x0) * k, g.y0 + (g.y1 - g.y0) * k - Math.sin(k * Math.PI) * 50, g.r * (1 - k * 0.3));
     }
-    if (drag) piece(ctx, drag.type, drag.x, drag.y - 34, drag.type === 'e' ? 24 : 36);
+    if (drag) piece(ctx, 'p', drag.x, drag.y - 34, 36);
   }
-  function drawBins(ctx, t) {
-    var i, b, kind, c, x, y, sc, over, n, d, dx, dy, shake;
-    for (i = 0; i < 3; i++) {
-      b = L.bins[i]; kind = KINDS[i]; c = cnt[kind.type];
-      x = b.x + (toy.portrait ? 0 : (1 - trayK) * 320);
-      y = b.y + (toy.portrait ? (1 - trayK) * 420 : 0);
-      shake = Math.sin(t * 40) * 6 * bins[i].nope;
-      over = target > 0 && c > target;
-      toy.rrect(ctx, x, y, BIN_W, BIN_H, 26);
-      ctx.fillStyle = 'rgba(255,255,255,0.1)'; ctx.fill();
-      ctx.strokeStyle = 'rgba(255,255,255,0.28)'; ctx.lineWidth = 2.5; ctx.stroke();
-      sc = 1 + bins[i].bounce * 0.22;
-      piece(ctx, kind.type, x + 62 + shake, y + 60 + Math.sin(t * 2 + i * 2) * 3, 40 * sc);
-      toy.text(ctx, UI.bins[kind.type], x + 62, y + 136, 23, '#fff');
-      toy.text(ctx, String(c), x + 168 + (over ? Math.sin(t * 30) * 3 : 0), y + 64, 74, over ? '#ffb347' : '#fff');
-      if (over) toy.text(ctx, UI.tooMany, x + BIN_W - 12, y + 16, 17, '#ffb347', { align: 'right' });
-      else if (target) toy.text(ctx, UI.of + ' ' + target, x + BIN_W - 12, y + 22, 22, 'rgba(255,255,255,0.8)', { align: 'right' });
-      n = Math.max(target, c);
-      for (d = 0; d < n; d++) {
-        dx = x + 130 + (d % 6) * 20; dy = y + 116 + Math.floor(d / 6) * 21;
-        if (d < c) disc(ctx, dx, dy, 7.5, target && d >= target ? '#ffb347' : kind.color);
-        else {
-          ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.arc(dx, dy, 6.5, 0, Math.PI * 2); ctx.stroke();
-        }
+  // ---------- drawing: the buttons, the count and the picture of what she made ----------
+  function roundSign(ctx, x, y, r, minus) {
+    disc(ctx, x, y, r, '#ffffff');
+    ctx.fillStyle = '#273952';
+    ctx.fillRect(x - r * 0.55, y - r * 0.14, r * 1.1, r * 0.28);
+    if (!minus) ctx.fillRect(x - r * 0.14, y - r * 0.55, r * 0.28, r * 1.1);
+  }
+  function button(ctx, t, at, R, b, ballR, minus, lit) {
+    var x = at.x + (toy.portrait ? 0 : (1 - trayK) * 320), y = at.y + (toy.portrait ? (1 - trayK) * 420 : 0);
+    var shake = Math.sin(t * 40) * 6 * b.nope, beat = 0.5 + 0.5 * Math.sin(t * 5);
+    if (lit) toy.glow(ctx, x, y, R * 1.75, '#ffd84d', 0.4 + 0.3 * beat);
+    disc(ctx, x, y, R, 'rgba(255,255,255,0.14)');
+    ctx.strokeStyle = lit ? 'rgba(255,216,77,' + (0.7 + 0.3 * beat) + ')' : 'rgba(255,255,255,0.4)';
+    ctx.lineWidth = lit ? 5 : 3;
+    ctx.beginPath(); ctx.arc(x, y, R, 0, Math.PI * 2); ctx.stroke();
+    piece(ctx, 'p', x + shake, y + Math.sin(t * 2) * 3, ballR * (1 + b.bounce * 0.2));
+    roundSign(ctx, x + R * 0.7, y - R * 0.7, R * 0.3, minus);
+  }
+  function drawTray(ctx, t) {
+    var free = mode === 'free', c = cnt.p, n = free ? MAX : Math.max(target, c), x = L.count.x, y = L.count.y, d, dx, dy;
+    var ga = ctx.globalAlpha, row = Math.min(n, 5);
+    button(ctx, t, L.add, ADD_R, btns[0], 50, false, !locked() && (free ? c < MAX : c < target));
+    if (free) button(ctx, t, L.take, TAKE_R, btns[1], 32, true, false);
+    // how many red balls: a big number, and a dot for each one (empty rings still to fill in a lesson)
+    ctx.globalAlpha = ga * trayK;
+    toy.ball(ctx, x - (c > 9 ? 78 : 50), y, 24, KIND.p.color);
+    toy.text(ctx, String(c), x + (c > 9 ? 34 : 26), y + 3, 84, '#fff');
+    for (d = 0; d < n; d++) {
+      dx = x - (row - 1) * 15 + (d % 5) * 30; dy = y + 68 + Math.floor(d / 5) * 30;
+      if (d < c) disc(ctx, dx, dy, 10, KIND.p.color);
+      else {
+        ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(dx, dy, 9, 0, Math.PI * 2); ctx.stroke();
       }
     }
+    ctx.globalAlpha = ga;
   }
   function drawBadge(ctx, t) {
     if (!badge) return;
-    var e = UI.elements[badge.el - 1], x = L.badge.x, y = L.badge.y, k = badge.k;
+    var x = L.badge.x, y = L.badge.y, k = badge.k;
     ctx.save();
     ctx.translate(x, y); ctx.scale(k, k); ctx.translate(-x, -y);
-    disc(ctx, x, y, 60, 'rgba(255,255,255,0.14)');
+    disc(ctx, x, y, 64, 'rgba(255,255,255,0.14)');
     ctx.strokeStyle = 'rgba(255,255,255,0.4)'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.arc(x, y, 60, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(x, y, 64, 0, Math.PI * 2); ctx.stroke();
     idea(ctx, badge.el, x, y, t);
-    toy.rrect(ctx, x + 30, y - 70, 48, 40, 10);
-    ctx.fillStyle = '#fff'; ctx.fill();
-    toy.text(ctx, e.symbol, x + 54, y - 49, 24, '#273952');
     ctx.restore();
-    toy.text(ctx, e.name, x, y + 84, 27, '#fff');
-    toy.text(ctx, e.idea, x, y + 112, 18, 'rgba(255,255,255,0.85)', { weight: '700' });
-  }
-  function drawFreeInfo(ctx) {
-    var x = L.badge.x, y = L.badge.y + (badge ? 146 : 0), bx = L.bal.x, by = L.bal.y, c = calm();
-    // how heavy: the pieces in the middle
-    toy.rrect(ctx, x - 78, y - 20, 156, 40, 20);
-    ctx.fillStyle = 'rgba(255,255,255,0.16)'; ctx.fill();
-    toy.text(ctx, UI.weighs + ' ' + (cnt.p + cnt.n), x, y + 1, 24, '#ffe9a8');
-    if (c) toy.text(ctx, c < 0 ? UI.more : UI.fewer, L.note.x, L.note.y, 26, '#ffd84d');
-    // protons against electrons
-    poly(ctx, [bx, by, bx - 16, by + 30, bx + 16, by + 30], 'rgba(255,255,255,0.5)');
-    ctx.save();
-    ctx.translate(bx, by); ctx.rotate(-tilt);
-    toy.rrect(ctx, -78, -5, 156, 10, 5);
-    ctx.fillStyle = '#fff'; ctx.fill();
-    piece(ctx, 'p', -64, -22, 15); piece(ctx, 'e', 64, -22, 15);
-    toy.text(ctx, String(cnt.p), -28, -22, 21, '#fff'); toy.text(ctx, String(cnt.e), 28, -22, 21, '#fff');
-    ctx.restore();
-    if (cnt.p === cnt.e && cnt.p > 0) toy.text(ctx, UI.balanced, bx, by + 48, 20, '#8dffb0');
+    toy.text(ctx, UI.things[badge.el - 1], x, y + 90, 23, '#fff');
   }
 
   // ---------- drawing: the zoom ----------
@@ -816,7 +730,7 @@
       zoomed(ctx, toy.W / 2, toy.H / 2, 0.6 + 0.4 * k, clamp01((k - 0.4) / 0.5), function () { drawInside(ctx, dt); });
     } else if (zoom.phase === 1) drawInside(ctx, dt);
     else {
-      zoomed(ctx, L.cx, L.cy, 0.25 + 0.75 * k, clamp01((k - 0.45) / 0.5), function () { drawAtom(ctx, t); });
+      zoomed(ctx, L.cx, L.cy, 0.25 + 0.75 * k, clamp01((k - 0.45) / 0.5), function () { drawTiny(ctx, t); });
       zoomed(ctx, f.x, f.y, 1 + k * k * 12, 1 - clamp01((k - 0.35) / 0.45), function () { drawInside(ctx, 0); });
     }
   }
@@ -824,10 +738,9 @@
   toy.draw(function (ctx, t, dt) {
     update(t, dt);
     if (mode === 'zoom') { drawZoom(ctx, t, dt); return; }
-    drawAtom(ctx, t);
-    drawBins(ctx, t);
+    drawTiny(ctx, t);
+    drawTray(ctx, t);
     drawBadge(ctx, t);
-    if (mode === 'free') drawFreeInfo(ctx);
     if (balloonUp) {
       balloon(ctx, L.cx - 250 + Math.sin(balloonUp.k * 9) * 22, toy.H + 90 - balloonUp.k * (toy.H + 300), 50, '#ef4a3c',
         { x: L.cx - 250, y: toy.H + 200 - balloonUp.k * (toy.H + 300) });

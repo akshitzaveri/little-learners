@@ -34,3 +34,5 @@ When you add a game, add an impatient-child run for it to `tests/audio.cjs`, and
 
 ## Science games
 For the atom, quantum, space and first-life games, keep every line true at a simplified level: say "maybe" and "nobody knows yet" where that is the honest answer, and avoid pictures that plant a wrong idea (electrons as planets, the Big Bang as an explosion into empty space, evolution as a ladder ending in humans, entangled twins sending each other messages).
+
+No science words in anything she sees or hears (no atom, proton, electron, cell, element names, "scientists call it"). Use words a 6-year-old already uses: tiny balls, red balls, tiny dot, tiny blob, balloon gas, pencil stuff. Each game teaches two or three plain ideas, each step is one tap or one simple drag, rounds are short (about 3 to 5 repeats), and nothing needs reading to continue. A parent found the first versions of these five games too difficult for this reason.

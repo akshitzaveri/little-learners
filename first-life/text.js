@@ -7,27 +7,16 @@ window.GAME_TEXT = {
       "again": "Play again",
       "play": "Just play",
       "finaleTitle": "One big family!",
-      "finaleText": "Life grew from tiny cells to you.",
+      "finaleText": "You are in it too!",
       "maybe": "Maybe it began like this…",
-      "chains": "chains",
-      "inside": "inside",
-      "washed": "washed away",
-      "sunny": "sunny home",
-      "dark": "dark home",
-      "day": "day",
+      "sunny": "sun",
+      "dark": "dark",
       "today": "today",
       "longAgo": "long ago",
       "names": {
-        "cells": "tiny cells",
-        "seaweed": "seaweed",
-        "moss": "moss",
-        "fern": "fern",
+        "blobs": "tiny blobs",
         "tree": "tree",
-        "jelly": "jellyfish",
-        "insect": "insect",
         "fish": "fish",
-        "frog": "frog",
-        "lizard": "lizard",
         "bird": "bird",
         "elephant": "elephant",
         "mouse": "mouse",
@@ -35,14 +24,9 @@ window.GAME_TEXT = {
         "child": "child"
       },
       "steps": [
-        "tiny cells, still here today",
-        "seaweed",
-        "moss, fern and tree",
-        "jellyfish",
-        "insect",
+        "tiny blobs, still here today",
+        "tree",
         "fish",
-        "frog",
-        "lizard",
         "birds are living dinosaurs",
         "elephant and mouse",
         "chimp and child"
@@ -57,109 +41,65 @@ window.GAME_TEXT = {
       },
       {
         "prompts": [
-          "Put chains in a pocket."
-        ]
-      },
-      {
-        "prompts": [
-          "Tap the cell.",
+          "Tap the tiny blob.",
           "How many next?"
         ]
       },
       {
         "prompts": [
-          "Where will green grow best?",
-          "Put them in a home.",
-          "Tap the clock."
+          "Put green in a home.",
+          "Put orange in a home."
         ]
       },
       {
         "prompts": [
-          "Tap the glowing bud."
+          "Tap the glowing dot."
         ]
       },
       {
         "prompts": [
-          "Make the cells grow."
+          "Make the blobs grow."
         ]
       }
     ],
     "narration": {
-      "chains": "Tiny pieces bumped and joined into chains.",
-      "pocket": "A tiny pocket keeps the pieces together.",
+      "stuck": "The little bits stuck together.",
+      "firstLife": "Long ago, the first tiny living things were in the sea.",
       "mystery": "How the first life began is still a mystery.",
-      "looking": "Scientists are still looking.",
-      "firstCell": "Long ago, the first tiny cells lived in the sea.",
-      "double": "Each cell makes two. They double and double!",
-      "homes": "The ones that fit their home have more babies.",
-      "stillHere": "Tiny cells are still here today.",
+      "double": "One makes two, two make four. They double!",
+      "greenSun": "Green ones grow in the sun.",
+      "orangeDark": "Orange ones grow in the dark.",
+      "ownHome": "Each kind grows best in its own home.",
+      "stillHere": "Tiny blobs are still here today.",
+      "birds": "Birds are living dinosaurs.",
+      "cousins": "A chimp and a child. Cousins!",
       "family": "All living things are one big family.",
-      "chain1": "One chain.",
-      "chain2": "Two chains.",
-      "chain3": "Three chains.",
-      "chain4": "Four chains.",
-      "in1": "One in the pocket.",
-      "in2": "Two in the pocket.",
-      "in3": "Three in the pocket.",
-      "washed": "Whoosh! Washed away.",
       "sum2": "One and one make two.",
       "sum4": "Two and two make four.",
       "sum8": "Four and four make eight.",
-      "sum16": "Eight and eight make sixteen.",
-      "oops": "Not quite. Try again!",
-      "guessed": "You guessed it!",
-      "fishAte": "The fish ate half!",
-      "nCells": "Tiny cells, still here today.",
-      "nSeaweed": "Green seaweed.",
-      "nPlants": "Moss, ferns and trees.",
-      "nMoss": "Soft green moss.",
-      "nFern": "A curly fern.",
-      "nTree": "A flowering tree.",
-      "nJelly": "A wobbly jellyfish.",
-      "nInsect": "A little insect.",
+      "noGrow": "It does not grow here.",
+      "nBlobs": "Tiny blobs.",
+      "nTree": "A big green tree.",
       "nFish": "A shiny fish.",
-      "nFrog": "A hopping frog.",
-      "nLizard": "A quick lizard.",
-      "nBird": "Birds are living dinosaurs.",
+      "nBird": "A little bird.",
       "nMammals": "An elephant and a mouse.",
       "nElephant": "A big elephant.",
       "nMouse": "A little mouse.",
-      "nCousins": "A chimp and a child. Cousins!",
       "nChimp": "A clever chimp.",
       "nChild": "A child, like you!"
     },
     "optional": [
-      "chain1",
-      "chain2",
-      "chain3",
-      "chain4",
-      "in1",
-      "in2",
-      "in3",
-      "washed",
       "sum2",
       "sum4",
       "sum8",
-      "sum16",
-      "oops",
-      "guessed",
-      "fishAte",
-      "nCells",
-      "nSeaweed",
-      "nPlants",
-      "nMoss",
-      "nFern",
+      "noGrow",
+      "nBlobs",
       "nTree",
-      "nJelly",
-      "nInsect",
       "nFish",
-      "nFrog",
-      "nLizard",
       "nBird",
       "nMammals",
       "nElephant",
       "nMouse",
-      "nCousins",
       "nChimp",
       "nChild"
     ]
